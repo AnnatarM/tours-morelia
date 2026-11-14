@@ -1,0 +1,5 @@
+{
+  "num_personas": 4, "edad_minima": 22, "edad_maxima": 30, "presupuesto_mxn": 900,
+  "horas_disponibles": 5, "hora_inicio": 9, "movilidad_reducida": 0,
+  "nivel_actividad": "alto", "interes": "adrenalina", "clima": "despejado", "tipo_grupo": "amigos"
+}
