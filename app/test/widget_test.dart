@@ -1,30 +1,123 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
+import 'package:tours_morelia/api.dart';
 import 'package:tours_morelia/main.dart';
 
+const _tour = {
+  'id': 7, 'nombre': 'Leyendas de Morelia', 'tipo': 'nocturno', 'precio_mxn': 220,
+  'duracion_horas': 2.0, 'hora_salida': 20,
+};
+
+final _recomendacion = {
+  'tipo': 'cultural', 'confianza': 0.41, 'corregido': true, 'preferido_modelo': 'aventura',
+  'motivo': 'el modelo prefería aventura, pero las reglas lo descartaron: no se opera con lluvia',
+  'ranking': [
+    {'tipo': 'aventura', 'probabilidad': 0.52, 'posible': false, 'rechazo': 'no se opera con lluvia'},
+    {'tipo': 'cultural', 'probabilidad': 0.41, 'posible': true, 'rechazo': null},
+  ],
+  'plan': {'guias': 1, 'llevar': ['calzado cómodo'], 'indicacion': 'recorrido a pie'},
+  'tours_sugeridos': [_tour],
+};
+
+/// Simula el backend; guarda la última solicitud POST recibida.
+Map<String, dynamic>? ultimoPost;
+
+ApiTours apiFalsa() => ApiTours(
+      base: 'http://api',
+      cliente: MockClient((req) async {
+        http.Response json(Object datos, [int status = 200]) => http.Response.bytes(
+            utf8.encode(jsonEncode(datos)), status,
+            headers: {'content-type': 'application/json'});
+        final ruta = req.url.path;
+        if (req.method == 'POST') ultimoPost = jsonDecode(req.body);
+        if (ruta == '/tours/opciones/') {
+          return json({
+            'campos_numericos': ['num_personas'],
+            'opciones': {
+              'nivel_actividad': ['bajo', 'medio', 'alto'],
+              'interes': ['historia', 'adrenalina'],
+              'clima': ['despejado', 'lluvia'],
+              'tipo_grupo': ['amigos'],
+            },
+          });
+        }
+        if (ruta == '/tours/catalogo/') {
+          final tipo = req.url.queryParameters['tipo'];
+          final tours = tipo == null || tipo == 'nocturno' ? [_tour] : [];
+          return json({'total': tours.length, 'tours': tours});
+        }
+        if (ruta == '/tours/recomendar/') return json(_recomendacion);
+        if (ruta.toUpperCase() == '/TOURS/RESERVAS/NOEXISTE/') {
+          return json({'error': 'no existe el folio NOEXISTE'}, 404);
+        }
+        return json({'error': 'ruta no simulada $ruta'}, 500);
+      }),
+    );
+
+/// El botón queda abajo del formulario: hay que desplazarse antes de tocarlo.
+Future<void> tocarRecomendar(WidgetTester tester) async {
+  final boton = find.byKey(const ValueKey('boton_recomendar'));
+  await tester.scrollUntilVisible(boton, 200,
+      scrollable: find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first);
+  await tester.pumpAndSettle();
+  await tester.tap(boton);
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('el formulario envía la solicitud y muestra la corrección', (tester) async {
+    await tester.pumpWidget(AppTours(api: apiFalsa()));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('campo_num_personas')), '3');
+    await tocarRecomendar(tester);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(ultimoPost!['num_personas'], 3);
+    expect(ultimoPost!['clima'], 'despejado');
+    expect(ultimoPost!['movilidad_reducida'], 0);
+    expect(find.text('Tour cultural'), findsOneWidget);
+    expect(find.text('Ajustado por las reglas de la agencia'), findsOneWidget);
+    expect(find.text('Descartado: no se opera con lluvia'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('el formulario no se envía con datos inválidos', (tester) async {
+    ultimoPost = null;
+    await tester.pumpWidget(AppTours(api: apiFalsa()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('campo_hora_inicio')), '30');
+    await tocarRecomendar(tester);
+
+    expect(find.text('Entre 0 y 23'), findsOneWidget);
+    expect(ultimoPost, isNull);
+  });
+
+  testWidgets('el catálogo lista y filtra por tipo', (tester) async {
+    await tester.pumpWidget(AppTours(api: apiFalsa()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Catálogo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leyendas de Morelia'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Aventura'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sin resultados'), findsOneWidget);
+  });
+
+  testWidgets('un folio inexistente muestra el error del servidor', (tester) async {
+    await tester.pumpWidget(AppTours(api: apiFalsa()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mi reserva'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('campo_folio')), 'noexiste');
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    expect(find.text('no existe el folio NOEXISTE'), findsOneWidget);
   });
 }

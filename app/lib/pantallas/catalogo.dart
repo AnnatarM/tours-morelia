@@ -26,9 +26,12 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
     _tours ??= _cargar();
   }
 
-  Future<List<Tour>> _cargar() => ProveedorApi.de(context).catalogo(q: _busqueda.text, tipo: _tipo);
+  Future<List<Tour>> _cargar() =>
+      ProveedorApi.de(context).catalogo(q: _busqueda.text, tipo: _tipo)..ignore();
 
-  void _recargar() => setState(() => _tours = _cargar());
+  void _recargar() => setState(() {
+        _tours = _cargar();
+      });
 
   void _alEscribir(String _) {
     _espera?.cancel();

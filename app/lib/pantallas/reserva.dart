@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../formato.dart';
+import '../modelos.dart';
+
+class PantallaReserva extends StatelessWidget {
+  final Reserva reserva;
+  final bool recienCreada;
+  const PantallaReserva(this.reserva, {super.key, this.recienCreada = false});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(recienCreada ? 'Reserva registrada' : 'Reserva')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [VistaReserva(reserva)]),
+      );
+}
+
+/// Ficha de la reserva; la usan la confirmación y la consulta por folio.
+class VistaReserva extends StatelessWidget {
+  final Reserva reserva;
+  const VistaReserva(this.reserva, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = reserva;
+    final texto = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    final rec = r.recomendacion;
+    final f = r.creada.toLocal();
+    final fecha = '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/'
+        '${f.year} ${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Card(
+        color: colores.primaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            Text('Folio', style: texto.labelLarge?.copyWith(color: colores.onPrimaryContainer)),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              SelectableText(r.folio,
+                  style: texto.displaySmall?.copyWith(
+                      color: colores.onPrimaryContainer, letterSpacing: 4)),
+              IconButton(
+                tooltip: 'Copiar folio',
+                icon: const Icon(Icons.copy),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: r.folio));
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(const SnackBar(content: Text('Folio copiado')));
+                },
+              ),
+            ]),
+            Text('Guárdalo para consultar tu reserva',
+                style: TextStyle(color: colores.onPrimaryContainer)),
+          ]),
+        ),
+      ),
+      Card(
+        child: Column(children: [
+          ListTile(leading: const Icon(Icons.person_outline), title: Text(r.cliente),
+              subtitle: Text('Registrada el $fecha · ${r.estado}')),
+          ListTile(leading: Icon(estiloDe(r.tour.tipo).icono), title: Text(r.tour.nombre),
+              subtitle: Text('Sale ${hora(r.tour.horaSalida)} · ${horas(r.tour.duracionHoras)}')),
+          ListTile(leading: const Icon(Icons.payments_outlined),
+              title: Text('Total ${pesos(r.totalMxn)}'),
+              subtitle: Text('${r.solicitud['num_personas']} persona(s) × '
+                  '${pesos(r.tour.precioMxn)}')),
+        ]),
+      ),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.auto_awesome),
+          title: Text('Recomendación del servidor: ${estiloDe(rec.tipo).nombre}'
+              ' (${porcentaje(rec.confianza)})'),
+          subtitle: Text(rec.motivo),
+        ),
+      ),
+    ]);
+  }
+}

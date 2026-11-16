@@ -20,7 +20,7 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _tour ??= ProveedorApi.de(context).tour(widget.tourId);
+    _tour ??= ProveedorApi.de(context).tour(widget.tourId)..ignore();
   }
 
   @override
@@ -34,8 +34,9 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
             }
             if (snap.hasError) {
               return VistaError(snap.error!,
-                  reintentar: () => setState(
-                      () => _tour = ProveedorApi.de(context).tour(widget.tourId)));
+                  reintentar: () => setState(() {
+                        _tour = ProveedorApi.de(context).tour(widget.tourId)..ignore();
+                      }));
             }
             final t = snap.data!;
             final texto = Theme.of(context).textTheme;

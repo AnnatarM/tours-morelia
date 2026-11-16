@@ -37,7 +37,7 @@ class ApiTours {
         _cliente = cliente ?? http.Client();
 
   Future<List<Tour>> catalogo({String q = '', String? tipo}) async {
-    final params = {if (q.trim().isNotEmpty) 'q': q.trim(), if (tipo != null) 'tipo': tipo};
+    final params = {if (q.trim().isNotEmpty) 'q': q.trim(), 'tipo': ?tipo};
     final datos = await _get('/tours/catalogo/', params);
     return [for (final t in datos['tours'] as List) Tour.desdeJson(t)];
   }
@@ -60,6 +60,9 @@ class ApiTours {
 
   Future<Reserva> reserva(String folio) async =>
       Reserva.desdeJson(await _get('/tours/reservas/${Uri.encodeComponent(folio.trim())}/'));
+
+  /// Libera las conexiones abiertas.
+  void cerrar() => _cliente.close();
 
   // --- HTTP ---
 

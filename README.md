@@ -10,6 +10,7 @@ Dominio: **turismo local / tours**. El recomendador decide **qué tipo de tour**
 |---|---|
 | `ml/` | Generador del dataset (`generar_dataset.py`), CSV de 10 000 solicitudes y entrenamiento (`entrenar_tours.py`) |
 | `backend/` | Django + SQLite: catálogo, recomendador (`tours/recomendador.py`), reglas (`tours/reglas.py`) y reservas con folio |
+| `app/` | App Flutter (Android, web y Windows) que consume la API |
 
 ## Backend
 
@@ -39,6 +40,37 @@ curl -s -X POST -H "Content-Type: application/json" -d @ml/solicitud_ejemplo.jso
 
 Con `"clima": "despejado"` responde `aventura`; con `"clima": "lluvia"` el modelo sigue prefiriendo
 aventura, las reglas la descartan y la respuesta llega con `"corregido": true`.
+
+## App Flutter
+
+Tres secciones en la barra inferior:
+
+- **Recomendar**: formulario armado con `/tours/opciones/`; muestra el tipo sugerido, la confianza,
+  si las reglas corrigieron al modelo (y por qué), el plan, el ranking completo y los tours sugeridos.
+  Desde un tour sugerido se reserva y se obtiene el folio.
+- **Catálogo**: búsqueda por texto y filtro por tipo, con detalle de cada tour.
+- **Mi reserva**: consulta por folio.
+
+```bash
+cd app
+flutter pub get
+flutter run -d chrome                                   # API en http://127.0.0.1:8000
+flutter run -d emulator-5554                            # Android usa http://10.0.2.2:8000
+flutter run --dart-define=API_URL=http://192.168.1.50:8000   # teléfono físico en la misma red
+```
+
+Todo el HTTP vive en `lib/api.dart`; las pantallas (`lib/pantallas/`) solo reciben objetos de `lib/modelos.dart`.
+
+## Pruebas
+
+```bash
+cd backend && python manage.py test tours              # 11 pruebas de reglas y API
+cd app && flutter test                                  # pruebas de widgets con la API simulada
+# Recorrido completo contra el backend encendido (recomendar → reservar → consultar folio):
+cd app && flutter test test/integracion_test.dart --dart-define=API_URL=http://127.0.0.1:8000
+```
+
+La prueba de integración crea una reserva real en `db.sqlite3`.
 
 ## Regenerar el modelo
 
