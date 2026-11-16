@@ -14,9 +14,12 @@ Dominio: **turismo local / tours**. El recomendador decide **qué tipo de tour**
 
 ## Backend
 
-```bash
+Un comando por línea (Windows PowerShell 5.1 no acepta `&&`):
+
+```powershell
 cd backend
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py sembrar        # carga los 18 tours de prueba
@@ -34,8 +37,8 @@ python manage.py runserver 0.0.0.0:8000
 
 Ejemplo:
 
-```bash
-curl -s -X POST -H "Content-Type: application/json" -d @ml/solicitud_ejemplo.json http://127.0.0.1:8000/tours/recomendar/
+```powershell
+curl.exe -s -X POST -H "Content-Type: application/json" -d @ml/solicitud_ejemplo.json http://127.0.0.1:8000/tours/recomendar/
 ```
 
 Con `"clima": "despejado"` responde `aventura`; con `"clima": "lluvia"` el modelo sigue prefiriendo
@@ -51,7 +54,7 @@ Tres secciones en la barra inferior:
 - **Catálogo**: búsqueda por texto y filtro por tipo, con detalle de cada tour.
 - **Mi reserva**: consulta por folio.
 
-```bash
+```powershell
 cd app
 flutter pub get
 flutter run -d chrome                                   # API en http://127.0.0.1:8000
@@ -63,18 +66,27 @@ Todo el HTTP vive en `lib/api.dart`; las pantallas (`lib/pantallas/`) solo recib
 
 ## Pruebas
 
-```bash
-cd backend && python manage.py test tours              # 11 pruebas de reglas y API
-cd app && flutter test                                  # pruebas de widgets con la API simulada
+Backend (con el venv activado):
+
+```powershell
+cd backend
+python manage.py test tours       # 11 pruebas de reglas y API
+```
+
+App:
+
+```powershell
+cd app
+flutter test                      # pruebas de widgets con la API simulada
 # Recorrido completo contra el backend encendido (recomendar → reservar → consultar folio):
-cd app && flutter test test/integracion_test.dart --dart-define=API_URL=http://127.0.0.1:8000
+flutter test test/integracion_test.dart --dart-define=API_URL=http://127.0.0.1:8000
 ```
 
 La prueba de integración crea una reserva real en `db.sqlite3`.
 
 ## Regenerar el modelo
 
-```bash
+```powershell
 cd ml
 python generar_dataset.py      # solicitudes_tours.csv (semilla 42)
 python entrenar_tours.py       # guarda backend/tours/modelo/modelo_tours.joblib

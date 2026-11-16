@@ -67,7 +67,8 @@ class ApiTours {
   // --- HTTP ---
 
   Future<Map<String, dynamic>> _get(String ruta, [Map<String, String>? params]) =>
-      _enviar(() => _cliente.get(Uri.parse('$base$ruta').replace(queryParameters: params)));
+      _enviar(() => _cliente.get(Uri.parse('$base$ruta')
+          .replace(queryParameters: (params?.isEmpty ?? true) ? null : params)));
 
   Future<Map<String, dynamic>> _post(String ruta, Map<String, dynamic> cuerpo) =>
       _enviar(() => _cliente.post(Uri.parse('$base$ruta'),
