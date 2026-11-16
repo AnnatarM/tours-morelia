@@ -11,6 +11,7 @@ Dominio: **turismo local / tours**. El recomendador decide **qué tipo de tour**
 | `ml/` | Generador del dataset (`generar_dataset.py`), CSV de 10 000 solicitudes y entrenamiento (`entrenar_tours.py`) |
 | `backend/` | Django + SQLite: catálogo, recomendador (`tours/recomendador.py`), reglas (`tours/reglas.py`) y reservas con folio |
 | `app/` | App Flutter (Android, web y Windows) que consume la API |
+| `docs/` | [Entrega](docs/entrega.md) (métricas, caso de corrección, comparación con el ejemplo de clase, capturas) y [análisis de patrones](docs/analisis_patrones.md) |
 
 ## Backend
 
