@@ -52,6 +52,27 @@ ApiTours apiFalsa() => ApiTours(
           return json({'total': tours.length, 'tours': tours});
         }
         if (ruta == '/tours/recomendar/') return json(_recomendacion);
+        if (ruta == '/tours/asistente/') {
+          final mensaje = (ultimoPost!['mensaje'] as String).toLowerCase();
+          if (mensaje.contains('caido')) throw http.ClientException('sin red');
+          if (mensaje.contains('conviene')) {
+            return json({
+              'intencion': 'pedir_recomendacion', 'confianza': 0.97,
+              'respuesta': 'Esa decisión la toma el recomendador.', 'folio': null, 'reserva': null,
+              'tours': [], 'fuente': null, 'accion': 'abrir_recomendar',
+            });
+          }
+          if (mensaje.contains('noche')) {
+            return json({
+              'intencion': 'buscar_tour', 'confianza': 0.93, 'respuesta': 'Estas son algunas opciones.',
+              'folio': null, 'reserva': null, 'tours': [_tour], 'fuente': null, 'accion': null,
+            });
+          }
+          return json({
+            'intencion': 'saludo', 'confianza': 0.99, 'respuesta': '¡Hola! Soy el asistente.',
+            'folio': null, 'reserva': null, 'tours': [], 'fuente': null, 'accion': null,
+          });
+        }
         if (ruta.toUpperCase() == '/TOURS/RESERVAS/NOEXISTE/') {
           return json({'error': 'no existe el folio NOEXISTE'}, 404);
         }
@@ -120,4 +141,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('no existe el folio NOEXISTE'), findsOneWidget);
   });
+
+  testWidgets('el chat envía el mensaje y muestra la intención', (tester) async {
+    await abrirChat(tester);
+    await tester.tap(find.widgetWithText(ActionChip, 'Hola'));
+    await tester.pumpAndSettle();
+    expect(ultimoPost!['mensaje'], 'Hola');
+    expect(find.text('¡Hola! Soy el asistente.'), findsOneWidget);
+    expect(find.text('Intención: saludo · 99%'), findsOneWidget);
+
+    await escribir(tester, '¿Hay tours en la noche?');
+    expect(find.text('Leyendas de Morelia'), findsWidgets);
+  });
+
+  testWidgets('pedir recomendación lleva a la pantalla del recomendador', (tester) async {
+    await abrirChat(tester);
+    await escribir(tester, '¿Qué tour nos conviene?');
+    await tester.tap(find.text('Ir a Recomendar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué tour les conviene?'), findsOneWidget);
+  });
+
+  testWidgets('sin red el chat avisa y permite reintentar', (tester) async {
+    await abrirChat(tester);
+    await escribir(tester, 'servidor caido');
+    expect(find.textContaining('No hay conexión con el servidor'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
+  });
+}
+
+Future<void> abrirChat(WidgetTester tester) async {
+  await tester.pumpWidget(AppTours(api: apiFalsa()));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Asistente').last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> escribir(WidgetTester tester, String texto) async {
+  await tester.enterText(find.byKey(const ValueKey('campo_chat')), texto);
+  await tester.tap(find.byKey(const ValueKey('boton_enviar')));
+  await tester.pumpAndSettle();
 }

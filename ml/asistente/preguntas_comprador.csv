@@ -1,0 +1,235 @@
+texto,intencion
+hola,saludo
+hola buenas,saludo
+buenas tardes,saludo
+buenos dias,saludo
+buenas noches,saludo
+hey,saludo
+que tal,saludo
+hola que onda,saludo
+hola necesito ayuda,saludo
+holi,saludo
+buen dia,saludo
+hola asistente,saludo
+saludos,saludo
+hola me pueden ayudar,saludo
+que hay,saludo
+hola como estas,saludo
+ey hola,saludo
+buenas,saludo
+hola quisiera informacion,saludo
+oye hola,saludo
+gracias,despedida
+muchas gracias,despedida
+gracias por la ayuda,despedida
+adios,despedida
+hasta luego,despedida
+bye,despedida
+nos vemos,despedida
+eso es todo gracias,despedida
+perfecto gracias,despedida
+listo muchas gracias,despedida
+ok gracias,despedida
+gracias hasta pronto,despedida
+ya no necesito nada,despedida
+excelente gracias,despedida
+chao,despedida
+muy amable gracias,despedida
+gracias que tengas buen dia,despedida
+eso era todo,despedida
+mil gracias,despedida
+super gracias bye,despedida
+donde esta mi reserva FOLIO,consultar_folio
+quiero ver mi reserva FOLIO,consultar_folio
+mi folio es FOLIO,consultar_folio
+consultar folio FOLIO,consultar_folio
+como va mi reserva FOLIO,consultar_folio
+FOLIO,consultar_folio
+revisa el folio FOLIO,consultar_folio
+tengo la reserva FOLIO que estado tiene,consultar_folio
+estado de mi reservacion FOLIO,consultar_folio
+quiero saber de mi reserva,consultar_folio
+como veo mi reserva,consultar_folio
+ya reserve y quiero ver mis datos,consultar_folio
+mi reservacion,consultar_folio
+a que hora sale mi tour FOLIO,consultar_folio
+cuanto pague en la reserva FOLIO,consultar_folio
+buscar reserva FOLIO,consultar_folio
+quiero consultar mi folio,consultar_folio
+me das los datos de FOLIO,consultar_folio
+que tour reserve con el folio FOLIO,consultar_folio
+perdi mi reserva ayudame a encontrarla,consultar_folio
+cual es el estado de mi reserva,consultar_folio
+mi reserva sigue registrada FOLIO,consultar_folio
+por que me salio gastronomico,por_que_tipo
+por que me recomendaron cultural,por_que_tipo
+por que no me salio aventura,por_que_tipo
+por que me toco nocturno FOLIO,por_que_tipo
+por que me cambiaron el tour de aventura,por_que_tipo
+por que el sistema eligio naturaleza,por_que_tipo
+explicame por que me recomendo ese tour,por_que_tipo
+por que dice corregido,por_que_tipo
+por que la recomendacion fue esa,por_que_tipo
+por que me salio ese tipo de tour en el folio FOLIO,por_que_tipo
+yo queria aventura y me salio otra cosa,por_que_tipo
+como decidio el sistema mi tour,por_que_tipo
+que significa la confianza de la recomendacion,por_que_tipo
+por que descartaron aventura,por_que_tipo
+como funciona la recomendacion,por_que_tipo
+por que las reglas cambiaron mi tour FOLIO,por_que_tipo
+que quiere decir ajustado por las reglas,por_que_tipo
+por que me salio cultural si queria naturaleza,por_que_tipo
+en que se baso para recomendarme,por_que_tipo
+por que me dio ese resultado,por_que_tipo
+que tour me recomiendas,pedir_recomendacion
+que tour nos conviene,pedir_recomendacion
+somos 4 amigos que tour nos recomiendas,pedir_recomendacion
+recomiendame un tour,pedir_recomendacion
+cual es el mejor tour para mi familia,pedir_recomendacion
+que tour me conviene si tengo 3 horas,pedir_recomendacion
+vamos en pareja que nos sugieres,pedir_recomendacion
+quiero una recomendacion,pedir_recomendacion
+ayudame a elegir un tour,pedir_recomendacion
+no se que tour escoger,pedir_recomendacion
+que me recomiendas para un grupo escolar,pedir_recomendacion
+somos 10 personas con ninos que hacemos,pedir_recomendacion
+tenemos 900 pesos por persona que tour nos conviene,pedir_recomendacion
+que tipo de tour es mejor para nosotros,pedir_recomendacion
+voy solo que tour hago,pedir_recomendacion
+mi abuela usa silla de ruedas que tour nos recomiendas,pedir_recomendacion
+nos gusta la adrenalina que tour nos toca,pedir_recomendacion
+elige un tour por mi,pedir_recomendacion
+cual tour me conviene mas,pedir_recomendacion
+sugiereme algo para hacer hoy,pedir_recomendacion
+que tours tienen,buscar_tour
+hay tours en la noche,buscar_tour
+que tours nocturnos hay,buscar_tour
+tienen tours de comida,buscar_tour
+busco un tour barato,buscar_tour
+que tours de aventura tienen,buscar_tour
+hay algo de naturaleza,buscar_tour
+muestrame los tours culturales,buscar_tour
+tienen tour de mezcal,buscar_tour
+hay tirolesa,buscar_tour
+que tours hay de museos,buscar_tour
+lista de tours,buscar_tour
+cuales son los tours mas economicos,buscar_tour
+hay tour a la mariposa monarca,buscar_tour
+tienen recorridos por el centro,buscar_tour
+que hay para comer rico,buscar_tour
+tienen algo de senderismo,buscar_tour
+quiero ver el catalogo,buscar_tour
+hay tours de leyendas,buscar_tour
+tienen recorrido a patzcuaro,buscar_tour
+que paseos ofrecen,buscar_tour
+si llueve se cancela el tour,pregunta_politicas
+que pasa si llueve,pregunta_politicas
+que tengo que llevar,pregunta_politicas
+que llevo al tour de naturaleza,pregunta_politicas
+puedo cancelar mi reserva,pregunta_politicas
+hasta cuando puedo cancelar,pregunta_politicas
+me devuelven el dinero si cancelo,pregunta_politicas
+pueden ir ninos al tour de aventura,pregunta_politicas
+desde que edad pueden ir los ninos,pregunta_politicas
+donde es el punto de encuentro,pregunta_politicas
+como llego a la plaza de armas,pregunta_politicas
+como se paga,pregunta_politicas
+aceptan tarjeta,pregunta_politicas
+es accesible para silla de ruedas,pregunta_politicas
+puedo llevar a mi perro,pregunta_politicas
+que pasa si llego tarde,pregunta_politicas
+puedo cambiar la fecha de mi tour,pregunta_politicas
+hace frio en la mariposa monarca que me pongo,pregunta_politicas
+cuantos guias van en el tour,pregunta_politicas
+que es el folio,pregunta_politicas
+que pasa si soy alergico a algo en el tour de comida,pregunta_politicas
+hay limite de edad para los mayores,pregunta_politicas
+a que hora salen los tours de noche,pregunta_politicas
+cual es el clima en marte,fuera_de_dominio
+receta de pastel,fuera_de_dominio
+quien gano el partido,fuera_de_dominio
+cuentame un chiste,fuera_de_dominio
+cuanto es 2 mas 2,fuera_de_dominio
+como hago mi tarea de matematicas,fuera_de_dominio
+cual es la capital de francia,fuera_de_dominio
+recomiendame una pelicula,fuera_de_dominio
+que hora es en japon,fuera_de_dominio
+como instalo python,fuera_de_dominio
+quien es el presidente,fuera_de_dominio
+traduce hola al ingles,fuera_de_dominio
+cual es tu color favorito,fuera_de_dominio
+escribe un poema,fuera_de_dominio
+como arreglo mi celular,fuera_de_dominio
+vendes boletos de avion,fuera_de_dominio
+cuanto cuesta un iphone,fuera_de_dominio
+dame el clima de mañana en cancun,fuera_de_dominio
+eres un robot,fuera_de_dominio
+asdfgh,fuera_de_dominio
+hola buenas tardes quiero informes,saludo
+buenas tardes disculpe,saludo
+hola hola,saludo
+hola buen dia me ayudas,saludo
+q onda,saludo
+hola que tal estas,saludo
+holaa,saludo
+buenos dias asistente,saludo
+hola una pregunta,saludo
+que onda buen dia,saludo
+gracias igualmente,despedida
+ya quedo gracias,despedida
+ok bye,despedida
+gracias por todo,despedida
+muchas gracias adios,despedida
+listo eso es todo,despedida
+te agradezco,despedida
+hasta mañana,despedida
+dame la reserva FOLIO,consultar_folio
+folio FOLIO por favor,consultar_folio
+quiero revisar mi reserva,consultar_folio
+cuando es mi tour,consultar_folio
+a nombre de quien esta la reserva FOLIO,consultar_folio
+cuantas personas tiene mi reserva FOLIO,consultar_folio
+por que me salio ese tour,por_que_tipo
+por que nos recomendaron gastronomico y no naturaleza,por_que_tipo
+no entiendo por que me toco ese tipo,por_que_tipo
+por que el modelo cambio la recomendacion,por_que_tipo
+que tour hacemos,pedir_recomendacion
+nos ayudas a decidir que tour tomar,pedir_recomendacion
+cual nos recomiendas para ir con mis papas,pedir_recomendacion
+que tour es ideal para nosotros,pedir_recomendacion
+que tours de noche tienen,buscar_tour
+hay tours de historia,buscar_tour
+tienen tours para ir al bosque,buscar_tour
+que tours cuestan menos,buscar_tour
+ensename tours de aventura,buscar_tour
+hay recorrido de comida tipica,buscar_tour
+tienen tours gastronomicos,buscar_tour
+que tours salen hoy,buscar_tour
+que hay para hacer en morelia,buscar_tour
+si esta lloviendo sale el tour,pregunta_politicas
+se suspende el tour por lluvia,pregunta_politicas
+que ropa llevo,pregunta_politicas
+necesito llevar algo,pregunta_politicas
+cuanto me cobran si cancelo,pregunta_politicas
+cuanto tiempo me esperan si llego tarde,pregunta_politicas
+de donde sale el tour,pregunta_politicas
+pueden ir personas mayores,pregunta_politicas
+mi hijo tiene 10 años puede ir a la tirolesa,pregunta_politicas
+el pago es en efectivo,pregunta_politicas
+cuando es temporada de mariposas,pregunta_politicas
+incluye transporte,pregunta_politicas
+se admiten mascotas,pregunta_politicas
+que hago si quiero cambiar mi reserva de dia,pregunta_politicas
+cuanto dura el tour,pregunta_politicas
+quien gano el mundial,fuera_de_dominio
+cuentame de dinosaurios,fuera_de_dominio
+cuanto vale el dolar,fuera_de_dominio
+hazme la tarea,fuera_de_dominio
+como se hace una pizza,fuera_de_dominio
+que opinas de la politica,fuera_de_dominio
+me ayudas con mi codigo,fuera_de_dominio
+donde compro ropa barata,fuera_de_dominio
+cual es el mejor celular,fuera_de_dominio
+cantame una cancion,fuera_de_dominio
+jajaja,fuera_de_dominio
+xd,fuera_de_dominio

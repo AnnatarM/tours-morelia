@@ -145,3 +145,38 @@ class OpcionesFormulario {
         },
       );
 }
+
+/// Respuesta de POST /tours/asistente/
+class RespuestaAsistente {
+  final String intencion;
+  final double confianza;
+  final String respuesta;
+  final String? folio;
+  final Reserva? reserva;
+  final List<Tour> tours;
+  final String? fuente;
+  /// "abrir_recomendar": el asistente no decide el tour; ofrece ir a la pantalla del recomendador.
+  final String? accion;
+
+  const RespuestaAsistente({
+    required this.intencion,
+    required this.confianza,
+    required this.respuesta,
+    this.folio,
+    this.reserva,
+    this.tours = const [],
+    this.fuente,
+    this.accion,
+  });
+
+  factory RespuestaAsistente.desdeJson(Map<String, dynamic> j) => RespuestaAsistente(
+        intencion: j['intencion'] as String,
+        confianza: _num(j['confianza']),
+        respuesta: j['respuesta'] as String,
+        folio: j['folio'] as String?,
+        reserva: j['reserva'] == null ? null : Reserva.desdeJson(j['reserva']),
+        tours: [for (final t in (j['tours'] ?? []) as List) Tour.desdeJson(t)],
+        fuente: j['fuente'] as String?,
+        accion: j['accion'] as String?,
+      );
+}

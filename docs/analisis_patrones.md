@@ -142,3 +142,86 @@ manejan siempre igual.
   después se confirma, se paga o se cancela con reglas distintas en cada fase, ahí sí convendría.
 - **Facade:** `ApiTours` se parece a una fachada, pero solo envuelve un servicio (la API); lo describo
   mejor como capa de acceso a datos.
+
+---
+
+# Proyecto 2 — Lo que agrega el asistente del comprador
+
+## Backend
+
+### Adapter — `ClasificadorJoblib` en `backend/tours/asistente.py`
+
+`ClasificadorIntenciones` es la interfaz (`clasificar(texto) -> Intencion`). `ClasificadorJoblib` es el
+adaptador: por dentro prepara el texto (`tours/texto.py`), llama a `predict_proba` del pipeline de
+scikit-learn y toma la clase más probable; por fuera solo entrega `Intencion(nombre, confianza)`.
+
+**Qué evita:** que el resto del asistente sepa de TF-IDF, de `classes_` o de arreglos de numpy. Si el
+clasificador se cambiara por un modelo de lenguaje chico, se escribe otro adaptador con la misma interfaz
+y los manejadores de cada intención no cambian. Es el mismo patrón que `RecomendadorArbol` del Proyecto 1.
+
+### Un manejador por intención (despacho por tabla, parecido a Strategy) — `Asistente._manejadores`
+
+El diccionario `_manejadores` relaciona cada intención con el método que arma la respuesta
+(`_consultar_folio`, `_por_que_tipo`, `_buscar_tour`, `_pregunta_politicas`…). `responder()` clasifica,
+aplica el umbral de confianza y delega.
+
+**Qué evita:** un `if/elif` largo en la vista. Agregar una intención es una fila en el CSV, reentrenar y
+un método más.
+
+### Inyección de dependencias — `FuenteDeDatos` (asistente.py) y `DatosDelSistema` (views.py)
+
+El asistente no importa los modelos de Django: recibe un objeto con `buscar_reserva(folio)` y
+`buscar_tours(...)`. La implementación real es `DatosDelSistema` en `views.py`, que usa `Reserva.objects`
+y `Tour.objects` (aquí sí hay una clase que hace de repositorio para el asistente).
+
+**Qué evita:** que el módulo del asistente dependa de la base. Los datos vivos (folio, catálogo) siempre
+vienen de SQLite en el momento de la pregunta, nunca del corpus ni del modelo.
+
+### Recuperación sobre el corpus — `BuscadorCorpus` y `backend/tours/corpus/*.md`
+
+El corpus se parte por sección `##` (`partir_documento`) y se indexa con TF-IDF al arrancar (no en cada
+petición). Si la similitud es menor que `SIMILITUD_MINIMA`, el asistente dice que no tiene esa
+información en lugar de inventarla. Cada respuesta del corpus regresa su `fuente` (documento — sección).
+
+### Instancia única perezosa — `obtener_asistente()`
+
+Igual que `obtener_recomendador()`: `@lru_cache(maxsize=1)` carga el `.joblib` y arma el índice del corpus
+una sola vez.
+
+### Vista delgada — `asistente` en `views.py`, ruta en `urls.py` (Front Controller)
+
+La vista valida el JSON (que haya `mensaje`, texto, máximo 500 caracteres), llama a
+`obtener_asistente().responder(mensaje, DatosDelSistema())` y responde. No entrena ni carga nada.
+
+## Separación cliente / servidor
+
+El `.joblib` del asistente, el corpus y el recomendador viven en el servidor. Flutter solo conoce
+`POST /tours/asistente/` (y las rutas del Proyecto 1) a través de `ApiTours.asistente()` en
+`app/lib/api.dart`; recibe JSON con `intencion`, `confianza`, `respuesta` y, según el caso, `reserva`,
+`tours`, `fuente` o `accion`. Cambiar el modelo, reentrenarlo o corregir un documento del corpus no
+requiere publicar otra versión de la app.
+
+## Qué cambia en el cliente frente al backend
+
+| Cliente (Flutter) | Backend (Django) |
+|---|---|
+| `pantallas/chat.dart`: lista de `Mensaje` (comprador, asistente o error) en el estado de la pantalla | `asistente.py`: clasificar, buscar datos, armar la respuesta |
+| Estados de red: barra de progreso mientras espera, burbuja de error con **Reintentar** si no hay conexión | Carga del modelo una sola vez; validación de la petición (400 si no hay mensaje) |
+| Muestra lo que manda el servidor: intención y confianza, fuente, botón **Ver reserva**, tours con `FilaTour`, botón **Ir a Recomendar** | Decide qué datos incluir (`reserva`, `tours`, `fuente`, `accion`) |
+| Composición: reutiliza `FilaTour` y `PantallaReserva` del Proyecto 1 | Reutiliza `Reserva.como_dict()` y `Tour.resumen()` del Proyecto 1 |
+| Navegación: el chat es la 4.ª pestaña; `irARecomendar` (callback de `Inicio`) cambia a la pestaña Recomendar, y `IndexedStack` conserva la conversación al cambiar de pestaña | — |
+
+## Recomendador del dominio frente al asistente
+
+| | Recomendador (Proyecto 1) | Asistente (Proyecto 2) |
+|---|---|---|
+| Archivo | `recomendador.py`, `reglas.py`, `modelo_tours.joblib` | `asistente.py`, `texto.py`, `corpus/`, `modelo_asistente.joblib` |
+| Entrada | Datos estructurados del grupo (11 campos) | Texto libre del comprador |
+| Decide | **El tipo de tour** (árbol + reglas) | **La intención** de la pregunta y qué datos buscar |
+| Datos | Catálogo para los tours sugeridos | Reservas, catálogo y corpus |
+| Responsabilidad | Tomar la decisión del negocio | Orientar y consultar; nunca decide el tipo de tour |
+
+Cuando el comprador pide una recomendación, el asistente responde con `accion: abrir_recomendar` y la
+app lo lleva al formulario. Cuando pregunta "¿por qué me salió X?", el asistente lee la recomendación que
+el servidor guardó con la reserva (`tipo_recomendado`, `motivo`, `ranking`); no vuelve a calcularla ni la
+inventa. La prueba `test_por_que_lee_la_recomendacion_guardada` lo comprueba.

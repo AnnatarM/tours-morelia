@@ -100,3 +100,91 @@ class ApiTest(TestCase):
         self.assertEqual(self._post("/tours/reservas/", {"cliente": " ", "tour_id": tour.id,
                                                          "solicitud": SOLICITUD}).status_code, 400)
         self.assertEqual(Reserva.objects.count(), 0)
+
+
+class TextoTest(TestCase):
+    def test_sacar_folio(self):
+        from .texto import preparar_texto, sacar_folio
+        self.assertEqual(sacar_folio("mi reserva es 3fa9c21b gracias"), "3FA9C21B")
+        self.assertIsNone(sacar_folio("me gusta el cafecafe"))  # sin dígitos no es folio
+        self.assertIsNone(sacar_folio("hola"))
+        self.assertEqual(preparar_texto("Folio 3FA9C21B"), "folio codigofolio")
+
+
+class AsistenteTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("sembrar", stdout=io.StringIO())
+
+    def _preguntar(self, mensaje):
+        r = self.client.post("/tours/asistente/", json.dumps({"mensaje": mensaje}),
+                             content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        return r.json()
+
+    def _reservar_con_lluvia(self):
+        tour = Tour.objects.filter(tipo="gastronomico").first()
+        r = self.client.post("/tours/reservas/", json.dumps(
+            {"cliente": "Ana", "tour_id": tour.id, "solicitud": {**SOLICITUD, "clima": "lluvia"}}),
+            content_type="application/json")
+        return r.json()["folio"]
+
+    def test_responde_siempre_intencion_y_respuesta(self):
+        for mensaje in ["hola", "gracias", "que pasa si llueve", "quien gano el mundial"]:
+            datos = self._preguntar(mensaje)
+            self.assertTrue(datos["intencion"])
+            self.assertTrue(datos["respuesta"])
+        self.assertEqual(self._preguntar("hola")["intencion"], "saludo")
+        self.assertEqual(self._preguntar("quien gano el mundial")["intencion"], "fuera_de_dominio")
+
+    def test_consulta_por_folio_con_datos_reales(self):
+        folio = self._reservar_con_lluvia()
+        datos = self._preguntar(f"donde esta mi reserva {folio.lower()}")
+        self.assertEqual(datos["intencion"], "consultar_folio")
+        self.assertEqual(datos["folio"], folio)
+        self.assertEqual(datos["reserva"]["cliente"], "Ana")
+        self.assertIn("Ana", datos["respuesta"])
+        # Solo el folio también es una consulta.
+        self.assertEqual(self._preguntar(folio)["intencion"], "consultar_folio")
+
+    def test_folio_inexistente_no_inventa(self):
+        datos = self._preguntar("donde esta mi reserva 1234ABCD")
+        self.assertIsNone(datos["reserva"])
+        self.assertIn("No encontré el folio 1234ABCD", datos["respuesta"])
+
+    def test_por_que_lee_la_recomendacion_guardada(self):
+        folio = self._reservar_con_lluvia()
+        guardada = Reserva.objects.get(folio=folio)
+        datos = self._preguntar(f"por que me salio ese tour en el folio {folio}")
+        self.assertEqual(datos["intencion"], "por_que_tipo")
+        self.assertEqual(datos["reserva"]["recomendacion"]["tipo"], guardada.tipo_recomendado)
+        self.assertIn("gastronómico", datos["respuesta"])
+        self.assertIn("no se opera con lluvia", datos["respuesta"])
+
+    def test_no_decide_el_tipo_de_tour(self):
+        datos = self._preguntar("somos 4 amigos que tour nos conviene")
+        self.assertEqual(datos["intencion"], "pedir_recomendacion")
+        self.assertEqual(datos["accion"], "abrir_recomendar")
+        self.assertEqual(datos["tours"], [])
+        self.assertNotIn("tipo", datos)
+
+    def test_busca_tours_en_el_catalogo(self):
+        datos = self._preguntar("hay tours en la noche")
+        self.assertEqual(datos["intencion"], "buscar_tour")
+        self.assertTrue(datos["tours"])
+        self.assertTrue(all(t["tipo"] == "nocturno" for t in datos["tours"]))
+
+    def test_politicas_desde_el_corpus(self):
+        datos = self._preguntar("que pasa si llueve")
+        self.assertEqual(datos["intencion"], "pregunta_politicas")
+        self.assertIn("Lluvia", datos["fuente"])
+        sin_dato = self._preguntar("tienen estacionamiento para el tour")
+        self.assertIsNone(sin_dato["fuente"])
+
+    def test_valida_la_peticion(self):
+        url = "/tours/asistente/"
+        self.assertEqual(self.client.post(url, "no es json", content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post(url, "{}", content_type="application/json").status_code, 400)
+        largo = json.dumps({"mensaje": "a" * 501})
+        self.assertEqual(self.client.post(url, largo, content_type="application/json").status_code, 400)
+        self.assertEqual(self._preguntar("   ")["intencion"], "vacio")

@@ -7,6 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .asistente import obtener_asistente
 from .models import Reserva, Tour
 from .planes import crear_plan
 from .recomendador import CAMPOS, CAMPOS_NUMERICOS, OPCIONES, obtener_recomendador
@@ -139,3 +140,39 @@ def reserva_por_folio(request, folio):
     if not reserva:
         return _json({"error": f"no existe el folio {folio.upper()}"}, 404)
     return _json(reserva.como_dict())
+
+
+class DatosDelSistema:
+    """Lo que el asistente puede consultar de la base. Se le inyecta para que asistente.py
+    no dependa de Django (y en las pruebas se pueda cambiar por datos falsos)."""
+
+    def buscar_reserva(self, folio):
+        reserva = Reserva.objects.select_related("tour").filter(folio=folio.upper()).first()
+        if not reserva:
+            return None
+        return {**reserva.como_dict(), "punto_encuentro": reserva.tour.punto_encuentro}
+
+    def buscar_tours(self, tipo=None, texto=None, baratos=False):
+        tours = Tour.objects.all()
+        if texto:
+            tours = tours.filter(Q(nombre__icontains=texto) | Q(descripcion__icontains=texto))
+        if tipo:
+            tours = tours.filter(tipo=tipo)
+        if baratos:
+            tours = tours.order_by("precio_mxn")
+        return [t.resumen() for t in tours]
+
+
+@csrf_exempt
+@require_POST
+def asistente(request):
+    cuerpo = _leer_json(request)
+    if cuerpo is None:
+        return _json({"error": "el cuerpo debe ser JSON"}, 400)
+    mensaje = cuerpo.get("mensaje")
+    if not isinstance(mensaje, str):
+        return _json({"error": "falta el mensaje"}, 400)
+    if len(mensaje) > 500:
+        return _json({"error": "el mensaje no puede pasar de 500 caracteres"}, 400)
+    respuesta = obtener_asistente().responder(mensaje, DatosDelSistema())
+    return _json(respuesta.como_dict())

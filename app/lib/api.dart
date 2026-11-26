@@ -61,6 +61,9 @@ class ApiTours {
   Future<Reserva> reserva(String folio) async =>
       Reserva.desdeJson(await _get('/tours/reservas/${Uri.encodeComponent(folio.trim())}/'));
 
+  Future<RespuestaAsistente> asistente(String mensaje) async =>
+      RespuestaAsistente.desdeJson(await _post('/tours/asistente/', {'mensaje': mensaje}));
+
   /// Libera las conexiones abiertas.
   void cerrar() => _cliente.close();
 

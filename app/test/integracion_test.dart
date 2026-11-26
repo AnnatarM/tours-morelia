@@ -86,6 +86,19 @@ void main() {
     await esperar(tester, find.text('Prueba integración'));
     expect(find.text(folio), findsOneWidget);
 
+    // El asistente consulta la misma reserva y explica la recomendación guardada en el servidor.
+    await tester.tap(find.text('Asistente').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('campo_chat')), '¿dónde está mi reserva $folio?');
+    await tester.tap(find.byKey(const ValueKey('boton_enviar')));
+    await esperar(tester, find.textContaining('a nombre de Prueba integración'));
+    expect(find.textContaining('Intención: consultar_folio'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('campo_chat')), '¿por qué me salió ese tour? folio $folio');
+    await tester.tap(find.byKey(const ValueKey('boton_enviar')));
+    await esperar(tester, find.textContaining('no se opera con lluvia'));
+    expect(find.textContaining('Intención: por_que_tipo'), findsOneWidget);
+
     api.cerrar(); // si no, quedan temporizadores de conexiones keep-alive
     await tester.pumpWidget(const SizedBox());
   }, skip: _url.isEmpty);
