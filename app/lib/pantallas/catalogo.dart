@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 import 'detalle_tour.dart';
 
 class PantallaCatalogo extends StatefulWidget {
@@ -48,7 +49,8 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Catálogo de tours')),
-        body: Column(children: [
+        body: Centrado(
+          child: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: SearchBar(
@@ -106,6 +108,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
             ),
           ),
         ]),
+        ),
       );
 }
 

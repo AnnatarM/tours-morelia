@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 import 'reserva.dart';
 
 class PantallaConsultaFolio extends StatefulWidget {
@@ -34,7 +35,7 @@ class _PantallaConsultaFolioState extends State<PantallaConsultaFolio> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Consultar reserva')),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: ListView(padding: margenCentrado(context), children: [
           Row(children: [
             Expanded(
               child: TextField(
@@ -42,7 +43,7 @@ class _PantallaConsultaFolioState extends State<PantallaConsultaFolio> {
                 controller: _folio,
                 textCapitalization: TextCapitalization.characters,
                 decoration: const InputDecoration(
-                    labelText: 'Folio', hintText: 'p. ej. 3FA9C21B', border: OutlineInputBorder()),
+                    labelText: 'Folio', hintText: 'p. ej. 3FA9C21B'),
                 onSubmitted: (_) => _buscar(),
               ),
             ),

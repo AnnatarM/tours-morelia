@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 import 'resultado.dart';
 
 /// Campos numéricos del formulario: etiqueta, valor inicial y si admite decimales.
@@ -119,7 +120,7 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
   Widget _formulario(OpcionesFormulario o) => Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: margenCentrado(context),
           children: [
             Text('Cuéntanos sobre el grupo',
                 style: Theme.of(context).textTheme.titleMedium),
@@ -131,7 +132,7 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
                   key: ValueKey('campo_${e.key}'),
                   controller: _controles[e.key],
                   decoration: InputDecoration(
-                      labelText: e.value.$1, border: const OutlineInputBorder()),
+                      labelText: e.value.$1),
                   keyboardType: TextInputType.numberWithOptions(decimal: e.value.$3),
                   validator: (t) => _validar(e.key, t),
                 ),
@@ -143,7 +144,7 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
                   key: ValueKey('opcion_${e.key}'),
                   initialValue: _elegidos[e.key],
                   decoration: InputDecoration(
-                      labelText: etiqueta(e.key), border: const OutlineInputBorder()),
+                      labelText: etiqueta(e.key)),
                   items: [
                     for (final v in e.value) DropdownMenuItem(value: v, child: Text(etiqueta(v)))
                   ],

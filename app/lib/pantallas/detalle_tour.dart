@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 
 class PantallaDetalleTour extends StatefulWidget {
   final int tourId;
@@ -40,7 +41,7 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
             }
             final t = snap.data!;
             final texto = Theme.of(context).textTheme;
-            return ListView(padding: const EdgeInsets.all(16), children: [
+            return ListView(padding: margenCentrado(context), children: [
               Text(t.nombre, style: texto.headlineSmall),
               const SizedBox(height: 8),
               Align(alignment: Alignment.centerLeft, child: ChipTipo(t.tipo)),

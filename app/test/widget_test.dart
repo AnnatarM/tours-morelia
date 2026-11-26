@@ -125,7 +125,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Leyendas de Morelia'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Aventura'));
+    final aventura = find.widgetWithText(FilterChip, 'Aventura');
+    await tester.ensureVisible(aventura); // la fila de filtros se desplaza a los lados
+    await tester.pumpAndSettle();
+    await tester.tap(aventura);
     await tester.pumpAndSettle();
     expect(find.text('Sin resultados'), findsOneWidget);
   });

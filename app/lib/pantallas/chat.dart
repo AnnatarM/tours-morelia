@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 import 'catalogo.dart';
 import 'reserva.dart';
 
@@ -91,7 +92,8 @@ class _PantallaChatState extends State<PantallaChat> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Asistente')),
-        body: Column(children: [
+        body: Centrado(
+          child: Column(children: [
           Expanded(
             child: _mensajes.isEmpty
                 ? _Bienvenida(alElegir: _enviar)
@@ -121,7 +123,6 @@ class _PantallaChatState extends State<PantallaChat> {
                     onSubmitted: (_) => _enviar(),
                     decoration: const InputDecoration(
                       hintText: 'Pregunta por tu folio, un tour o el clima…',
-                      border: OutlineInputBorder(),
                       counterText: '',
                     ),
                   ),
@@ -137,6 +138,7 @@ class _PantallaChatState extends State<PantallaChat> {
             ),
           ),
         ]),
+        ),
       );
 }
 

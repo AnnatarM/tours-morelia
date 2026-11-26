@@ -5,6 +5,7 @@ import 'pantallas/catalogo.dart';
 import 'pantallas/chat.dart';
 import 'pantallas/consulta_folio.dart';
 import 'pantallas/recomendar.dart';
+import 'tema.dart';
 
 void main() => runApp(AppTours(api: ApiTours()));
 
@@ -30,11 +31,8 @@ class AppTours extends StatelessWidget {
         child: MaterialApp(
           title: 'Tours Morelia',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(colorSchemeSeed: const Color(0xFF8D5524), useMaterial3: true),
-          darkTheme: ThemeData(
-              colorSchemeSeed: const Color(0xFF8D5524),
-              brightness: Brightness.dark,
-              useMaterial3: true),
+          theme: crearTema(Brightness.light),
+          darkTheme: crearTema(Brightness.dark),
           home: const Inicio(),
         ),
       );

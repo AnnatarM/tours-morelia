@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../formato.dart';
 import '../modelos.dart';
+import '../tema.dart';
 
 class PantallaReserva extends StatelessWidget {
   final Reserva reserva;
@@ -12,7 +13,7 @@ class PantallaReserva extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(recienCreada ? 'Reserva registrada' : 'Reserva')),
-        body: ListView(padding: const EdgeInsets.all(16), children: [VistaReserva(reserva)]),
+        body: ListView(padding: margenCentrado(context), children: [VistaReserva(reserva)]),
       );
 }
 

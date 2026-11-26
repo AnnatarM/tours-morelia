@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../formato.dart';
 import '../main.dart';
 import '../modelos.dart';
+import '../tema.dart';
 import 'catalogo.dart';
 import 'detalle_tour.dart';
 import 'reserva.dart';
@@ -21,7 +22,7 @@ class PantallaResultado extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Recomendación')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: margenCentrado(context), children: [
         Card(
           color: e.color.withValues(alpha: 0.1),
           child: Padding(

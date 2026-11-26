@@ -9,11 +9,11 @@ class EstiloTipo {
 }
 
 const estilosTipo = {
-  'cultural': EstiloTipo('Cultural', Icons.account_balance, Color(0xFF8D5524)),
-  'gastronomico': EstiloTipo('Gastronómico', Icons.restaurant, Color(0xFFC0392B)),
-  'naturaleza': EstiloTipo('Naturaleza', Icons.forest, Color(0xFF2E7D32)),
-  'aventura': EstiloTipo('Aventura', Icons.terrain, Color(0xFFE67E22)),
-  'nocturno': EstiloTipo('Nocturno', Icons.nightlight_round, Color(0xFF3949AB)),
+  'cultural': EstiloTipo('Cultural', Icons.account_balance, Color(0xFF7C3AED)),
+  'gastronomico': EstiloTipo('Gastronómico', Icons.restaurant, Color(0xFFE11D48)),
+  'naturaleza': EstiloTipo('Naturaleza', Icons.forest, Color(0xFF059669)),
+  'aventura': EstiloTipo('Aventura', Icons.terrain, Color(0xFFEA580C)),
+  'nocturno': EstiloTipo('Nocturno', Icons.nightlight_round, Color(0xFF1E40AF)),
 };
 
 EstiloTipo estiloDe(String tipo) =>
