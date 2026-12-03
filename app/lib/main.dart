@@ -55,25 +55,44 @@ class _InicioState extends State<Inicio> {
     const PantallaConsultaFolio(),
   ];
 
+  void _elegir(int i) {
+    setState(() => _seccion = i);
+    llaveMenu.currentState?.closeDrawer();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
+        key: llaveMenu,
         body: IndexedStack(index: _seccion, children: _paginas),
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: borde))),
-          child: NavigationBar(
+        drawer: NavigationDrawer(
           selectedIndex: _seccion,
-          onDestinationSelected: (i) => setState(() => _seccion = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined),
-                selectedIcon: Icon(Icons.auto_awesome), label: 'Recomendar'),
-            NavigationDestination(icon: Icon(Icons.map_outlined),
-                selectedIcon: Icon(Icons.map), label: 'Catálogo'),
-            NavigationDestination(icon: Icon(Icons.chat_bubble_outline),
-                selectedIcon: Icon(Icons.chat_bubble), label: 'Asistente'),
-            NavigationDestination(icon: Icon(Icons.confirmation_number_outlined),
-                selectedIcon: Icon(Icons.confirmation_number), label: 'Mi reserva'),
+          onDestinationSelected: _elegir,
+          children: const [
+            Padding(
+              padding: EdgeInsets.fromLTRB(28, 24, 16, 4),
+              child: Text('TOURS MORELIA',
+                  style: TextStyle(
+                      color: acento,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(28, 0, 16, 16),
+              child: Text('Tours y actividades en Morelia',
+                  style: TextStyle(color: gris, fontSize: 13)),
+            ),
+            Divider(indent: 28, endIndent: 28),
+            SizedBox(height: 10),
+            NavigationDrawerDestination(icon: Icon(Icons.auto_awesome_outlined),
+                selectedIcon: Icon(Icons.auto_awesome), label: Text('Recomendar')),
+            NavigationDrawerDestination(icon: Icon(Icons.map_outlined),
+                selectedIcon: Icon(Icons.map), label: Text('Catálogo')),
+            NavigationDrawerDestination(icon: Icon(Icons.chat_bubble_outline),
+                selectedIcon: Icon(Icons.chat_bubble), label: Text('Asistente')),
+            NavigationDrawerDestination(icon: Icon(Icons.confirmation_number_outlined),
+                selectedIcon: Icon(Icons.confirmation_number), label: Text('Mi reserva')),
           ],
-          ),
         ),
       );
 }

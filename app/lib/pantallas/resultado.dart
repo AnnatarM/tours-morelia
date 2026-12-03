@@ -22,43 +22,33 @@ class PantallaResultado extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Recomendación')),
       body: ListView(children: [
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [const Color(0xFF1B1530), Color.lerp(e.color, Colors.black, 0.35)!],
-            ),
-          ),
-          child: Centrado(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
+        Centrado(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: lavanda,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Row(children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(e.icono, size: 40, color: e.color),
-                ),
+                SizedBox.square(
+                    dimension: 84, child: ImagenTipo(r.tipo, radio: 12, icono: 38)),
                 const SizedBox(width: 18),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('LES RECOMENDAMOS',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.2)),
-                    const SizedBox(height: 4),
+                    const Text('Les recomendamos',
+                        style: TextStyle(color: gris, fontSize: 13.5)),
+                    const SizedBox(height: 2),
                     Text('Tour ${e.nombre.toLowerCase()}',
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                            color: marino,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4)),
                     const SizedBox(height: 4),
                     Text('Confianza del modelo: ${porcentaje(r.confianza)}',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
+                        style: const TextStyle(color: marino, fontWeight: FontWeight.w600)),
                   ]),
                 ),
               ]),
@@ -72,13 +62,13 @@ class PantallaResultado extends StatelessWidget {
               if (r.corregido)
                 Card(
                   color: colores.tertiaryContainer,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: ListTile(
                     leading: Icon(Icons.rule, color: colores.onTertiaryContainer),
                     title: Text('Ajustado por las reglas de la agencia',
                         style: TextStyle(
                             color: colores.onTertiaryContainer, fontWeight: FontWeight.w700)),
-                    subtitle: Text(r.motivo, style: const TextStyle(color: tinta)),
+                    subtitle: Text(r.motivo, style: const TextStyle(color: marino)),
                   ),
                 ),
               if (r.plan != null) ...[

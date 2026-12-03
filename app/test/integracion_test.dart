@@ -79,16 +79,14 @@ void main() {
     // Volver al inicio y consultar el folio en minúsculas.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mi reserva'));
-    await tester.pumpAndSettle();
+    await abrirSeccion(tester, 'Mi reserva');
     await tester.enterText(find.byKey(const ValueKey('campo_folio')), folio.toLowerCase());
     await tester.tap(find.text('Buscar'));
     await esperar(tester, find.text('Prueba integración'));
     expect(find.text(folio), findsOneWidget);
 
     // El asistente consulta la misma reserva y explica la recomendación guardada en el servidor.
-    await tester.tap(find.text('Asistente').last);
-    await tester.pumpAndSettle();
+    await abrirSeccion(tester, 'Asistente');
     await tester.enterText(find.byKey(const ValueKey('campo_chat')), '¿dónde está mi reserva $folio?');
     await tester.tap(find.byKey(const ValueKey('boton_enviar')));
     await esperar(tester, find.textContaining('a nombre de Prueba integración'));
@@ -102,4 +100,12 @@ void main() {
     api.cerrar(); // si no, quedan temporizadores de conexiones keep-alive
     await tester.pumpWidget(const SizedBox());
   }, skip: _url.isEmpty);
+}
+
+/// Abre el menú lateral y elige una sección.
+Future<void> abrirSeccion(WidgetTester tester, String nombre) async {
+  await tester.tap(find.byTooltip('Menú'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(nombre).last);
+  await tester.pumpAndSettle();
 }

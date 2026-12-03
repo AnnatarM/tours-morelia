@@ -92,7 +92,7 @@ class _PantallaChatState extends State<PantallaChat> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: barraMarca(),
-        backgroundColor: fondoGris,
+        backgroundColor: fondoSuave,
         body: Column(children: [
           Expanded(
             child: _mensajes.isEmpty
@@ -133,7 +133,7 @@ class _PantallaChatState extends State<PantallaChat> {
                           hintText: 'Pregunta por tu folio, un tour o el clima…',
                           counterText: '',
                           filled: true,
-                          fillColor: fondoGris,
+                          fillColor: fondoSuave,
                           contentPadding:
                               const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                           border: const OutlineInputBorder(
@@ -144,7 +144,7 @@ class _PantallaChatState extends State<PantallaChat> {
                               borderSide: BorderSide(color: borde)),
                           focusedBorder: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(Radius.circular(30)),
-                              borderSide: BorderSide(color: magenta, width: 2)),
+                              borderSide: BorderSide(color: marino, width: 2)),
                         ),
                       ),
                     ),
@@ -153,7 +153,10 @@ class _PantallaChatState extends State<PantallaChat> {
                       key: const ValueKey('boton_enviar'),
                       tooltip: 'Enviar',
                       iconSize: 22,
-                      style: IconButton.styleFrom(minimumSize: const Size(50, 50)),
+                      style: IconButton.styleFrom(
+                          minimumSize: const Size(50, 50),
+                          backgroundColor: acento,
+                          foregroundColor: Colors.white),
                       onPressed: _enviando ? null : _enviar,
                       icon: const Icon(Icons.send),
                     ),
@@ -175,7 +178,7 @@ class _Bienvenida extends StatelessWidget {
         child: Column(children: [
           Container(
             width: double.infinity,
-            color: rosaClaro,
+            color: lavanda,
             child: Centrado(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 36, 20, 36),
@@ -184,18 +187,15 @@ class _Bienvenida extends StatelessWidget {
                     width: 76,
                     height: 76,
                     decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.support_agent, size: 42, color: magenta),
+                    child: const Icon(Icons.support_agent, size: 42, color: acento),
                   ),
                   const SizedBox(height: 14),
-                  const Text('ASISTENTE 24/7',
-                      style: TextStyle(
-                          color: magenta,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.2)),
+                  const Text('Asistente 24/7',
+                      style: TextStyle(color: gris, fontSize: 13.5)),
                   const SizedBox(height: 4),
                   const Text('¿En qué te ayudo?',
-                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                      style: TextStyle(
+                          fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                   const SizedBox(height: 6),
                   const Text(
                       'Consulto tu reserva con el folio, te muestro tours y resuelvo dudas '
@@ -211,7 +211,7 @@ class _Bienvenida extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(children: [
                 const Text('Preguntas frecuentes',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
                   for (final s in _sugerencias)
@@ -242,7 +242,7 @@ class _Burbuja extends StatelessWidget {
     final r = m.respuesta;
     final esError = !m.delComprador && r == null;
     final fondo = m.delComprador
-        ? magenta
+        ? marino
         : esError
             ? colores.errorContainer
             : Colors.white;
@@ -275,7 +275,7 @@ class _Burbuja extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text('Intención: ${r.intencion} · ${porcentaje(r.confianza)}',
-                      style: texto.labelSmall?.copyWith(color: magenta, fontWeight: FontWeight.w600)),
+                      style: texto.labelSmall?.copyWith(color: gris, fontWeight: FontWeight.w700)),
                 ),
               Text(m.texto, style: TextStyle(color: color, fontSize: 15, height: 1.4)),
               if (r?.fuente != null)

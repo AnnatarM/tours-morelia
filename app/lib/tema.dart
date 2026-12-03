@@ -1,183 +1,195 @@
 import 'package:flutter/material.dart';
 
-/// Tema de la app: estilo de agencia de viajes, magenta sobre blanco, botones tipo píldora,
-/// tarjetas blancas con borde suave y encabezados en negritas.
-const magenta = Color(0xFFEA0558);
-const magentaOscuro = Color(0xFFB80045);
-const rosaClaro = Color(0xFFFFEAF1);
+/// Tema de la app: estilo de mercado de actividades. Fondo blanco, texto azul marino,
+/// acento naranja en botones tipo píldora, filtros lavanda y tarjetas con borde suave.
+const acento = Color(0xFFFA4F2D);
+const acentoOscuro = Color(0xFFB22217);
+const marino = Color(0xFF020226);
+const lavanda = Color(0xFFF1EEFB);
+const lavandaFuerte = Color(0xFFDAD2F4);
 const verde = Color(0xFF00825B);
-const tinta = Color(0xFF333333);
-const gris = Color(0xFF68737D);
-const borde = Color(0xFFE4E6E8);
-const fondoGris = Color(0xFFF7F7F8);
+const gris = Color(0xFF585871);
+const borde = Color(0xFFDCDCE5);
+const fondoSuave = Color(0xFFF7F7FA);
 
 ThemeData crearTema() {
-  final colores = ColorScheme.fromSeed(seedColor: magenta).copyWith(
-    primary: magenta,
+  final colores = ColorScheme.fromSeed(seedColor: acento).copyWith(
+    primary: acento,
     onPrimary: Colors.white,
-    primaryContainer: rosaClaro,
-    onPrimaryContainer: magentaOscuro,
-    secondary: magenta,
-    tertiaryContainer: rosaClaro,
-    onTertiaryContainer: magentaOscuro,
+    primaryContainer: lavanda,
+    onPrimaryContainer: marino,
+    secondary: marino,
+    tertiaryContainer: const Color(0xFFFFF1EC),
+    onTertiaryContainer: acentoOscuro,
     surface: Colors.white,
-    onSurface: tinta,
+    onSurface: marino,
     onSurfaceVariant: gris,
     outline: gris,
     outlineVariant: borde,
     surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: fondoGris,
-    surfaceContainer: fondoGris,
-    surfaceContainerHigh: const Color(0xFFF1F2F3),
-    surfaceContainerHighest: const Color(0xFFF1F2F3),
+    surfaceContainerLow: fondoSuave,
+    surfaceContainer: fondoSuave,
+    surfaceContainerHigh: lavanda,
+    surfaceContainerHighest: lavanda,
   );
   final base = ThemeData(useMaterial3: true, colorScheme: colores);
-  final texto = base.textTheme.apply(bodyColor: tinta, displayColor: tinta).copyWith(
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-        headlineSmall: base.textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w700, color: tinta),
-        titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: tinta),
-        titleMedium:
-            base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: tinta),
-        titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: tinta),
+  TextStyle? negritas(TextStyle? s) => s?.copyWith(fontWeight: FontWeight.w800, color: marino);
+  final texto = base.textTheme.apply(bodyColor: marino, displayColor: marino).copyWith(
+        headlineMedium: negritas(base.textTheme.headlineMedium),
+        headlineSmall: negritas(base.textTheme.headlineSmall),
+        titleLarge: negritas(base.textTheme.titleLarge),
+        titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       );
-  final redondeo = BorderRadius.circular(8);
-  final pildora = const StadiumBorder();
+  final redondeo = BorderRadius.circular(12);
+  const pildora = StadiumBorder();
 
   return base.copyWith(
     textTheme: texto,
     scaffoldBackgroundColor: Colors.white,
     appBarTheme: const AppBarTheme(
       centerTitle: false,
-      backgroundColor: magenta,
-      foregroundColor: Colors.white,
+      backgroundColor: Colors.white,
+      foregroundColor: marino,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white),
+      shape: Border(bottom: BorderSide(color: borde)),
+      titleTextStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: marino),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(
-        borderRadius: redondeo,
-        side: const BorderSide(color: borde),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: redondeo, side: const BorderSide(color: borde)),
     ),
     dividerTheme: const DividerThemeData(color: borde, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
       labelStyle: const TextStyle(color: gris),
-      floatingLabelStyle: const TextStyle(color: magenta, fontWeight: FontWeight.w600),
+      floatingLabelStyle: const TextStyle(color: marino, fontWeight: FontWeight.w700),
       hintStyle: const TextStyle(color: gris),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(borderRadius: redondeo, borderSide: const BorderSide(color: borde)),
       enabledBorder:
           OutlineInputBorder(borderRadius: redondeo, borderSide: const BorderSide(color: borde)),
       focusedBorder: OutlineInputBorder(
-          borderRadius: redondeo, borderSide: const BorderSide(color: magenta, width: 2)),
+          borderRadius: redondeo, borderSide: const BorderSide(color: marino, width: 2)),
       errorBorder:
           OutlineInputBorder(borderRadius: redondeo, borderSide: BorderSide(color: colores.error)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: magenta,
+        backgroundColor: acento,
         foregroundColor: Colors.white,
-        minimumSize: const Size(0, 50),
-        padding: const EdgeInsets.symmetric(horizontal: 26),
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         shape: pildora,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: magenta,
-        side: const BorderSide(color: magenta),
+        foregroundColor: marino,
+        side: const BorderSide(color: borde),
         shape: pildora,
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: magenta,
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-    ),
-    iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
-        // Solo afecta a IconButton.filled; los normales ignoran el fondo.
-        backgroundColor: magenta,
-        foregroundColor: Colors.white,
+        foregroundColor: acento,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
     chipTheme: ChipThemeData(
-      shape: StadiumBorder(side: BorderSide(color: borde)),
-      side: const BorderSide(color: borde),
-      backgroundColor: Colors.white,
-      selectedColor: magenta,
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      backgroundColor: lavanda,
+      selectedColor: marino,
       checkmarkColor: Colors.white,
       labelStyle: WidgetStateTextStyle.resolveWith((estados) => TextStyle(
+            fontSize: 14.5,
             fontWeight: FontWeight.w600,
-            color: estados.contains(WidgetState.selected) ? Colors.white : tinta,
+            color: estados.contains(WidgetState.selected) ? Colors.white : marino,
           )),
-      iconTheme: const IconThemeData(color: magenta, size: 18),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      iconTheme: const IconThemeData(color: marino, size: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     ),
     searchBarTheme: SearchBarThemeData(
       elevation: const WidgetStatePropertyAll(0),
       backgroundColor: const WidgetStatePropertyAll(Colors.white),
-      shape: const WidgetStatePropertyAll(StadiumBorder()),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 18)),
+      shape: const WidgetStatePropertyAll(
+          StadiumBorder(side: BorderSide(color: borde, width: 1.5))),
+      padding: const WidgetStatePropertyAll(EdgeInsets.only(left: 18, right: 6)),
       hintStyle: const WidgetStatePropertyAll(TextStyle(color: gris)),
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: 54),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
           (e) => e.contains(WidgetState.selected) ? Colors.white : gris),
       trackColor: WidgetStateProperty.resolveWith(
-          (e) => e.contains(WidgetState.selected) ? magenta : const Color(0xFFE9EBED)),
+          (e) => e.contains(WidgetState.selected) ? acento : lavanda),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: magenta),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: acento),
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      width: 300,
+    ),
+    navigationDrawerTheme: NavigationDrawerThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: lavanda,
+      tileHeight: 52,
+      iconTheme: WidgetStateProperty.resolveWith((e) => IconThemeData(
+            color: e.contains(WidgetState.selected) ? acento : marino,
+          )),
+      labelTextStyle: WidgetStateProperty.resolveWith((e) => TextStyle(
+            fontSize: 15,
+            fontWeight: e.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+            color: marino,
+          )),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 66,
-      indicatorColor: rosaClaro,
+      indicatorColor: lavanda,
       iconTheme: WidgetStateProperty.resolveWith((e) => IconThemeData(
-            color: e.contains(WidgetState.selected) ? magenta : gris,
+            color: e.contains(WidgetState.selected) ? marino : gris,
           )),
       labelTextStyle: WidgetStateProperty.resolveWith((e) => TextStyle(
             fontSize: 12,
             fontWeight: e.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: e.contains(WidgetState.selected) ? magenta : gris,
+            color: e.contains(WidgetState.selected) ? marino : gris,
           )),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: tinta,
+      backgroundColor: marino,
     ),
     listTileTheme: const ListTileThemeData(
       contentPadding: EdgeInsets.symmetric(horizontal: 16),
-      iconColor: magenta,
+      iconColor: marino,
     ),
   );
 }
 
 /// Ancho máximo de formularios y fichas.
-const anchoContenido = 720.0;
+const anchoContenido = 760.0;
 
 /// Ancho máximo de las cuadrículas (catálogo).
-const anchoAmplio = 1140.0;
+const anchoAmplio = 1200.0;
 
 /// Margen para listas desplazables: centra el contenido sin achicar la zona de desplazamiento.
 EdgeInsets margenCentrado(BuildContext context, {double vertical = 16, double ancho = anchoContenido}) {
@@ -202,20 +214,25 @@ class Centrado extends StatelessWidget {
       );
 }
 
-/// Barra superior magenta con la marca, para las secciones principales.
+/// Barra superior blanca con la marca en naranja, para las secciones principales.
+/// Llave del Scaffold principal: la barra de cada sección abre con ella el menú lateral.
+final llaveMenu = GlobalKey<ScaffoldState>();
+
 AppBar barraMarca() => AppBar(
-      toolbarHeight: 60,
-      titleSpacing: 20,
-      title: const Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.travel_explore, size: 26),
-        SizedBox(width: 8),
-        Text('toursmorelia',
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-      ]),
+      toolbarHeight: 64,
+      titleSpacing: 4,
+      leading: IconButton(
+        tooltip: 'Menú',
+        icon: const Icon(Icons.menu, color: marino),
+        onPressed: () => llaveMenu.currentState?.openDrawer(),
+      ),
+      title: const Text('TOURS MORELIA',
+          style: TextStyle(
+              color: acento, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -0.4)),
     );
 
-/// Portada oscura con degradado, como la foto de cabecera de una agencia: rótulo, título,
-/// subtítulo y un contenido opcional (por ejemplo, el buscador).
+/// Encabezado de sección principal sobre fondo blanco: rótulo, título grande, subtítulo
+/// y un contenido opcional (por ejemplo, el buscador).
 class BannerPortada extends StatelessWidget {
   final String rotulo;
   final String titulo;
@@ -234,52 +251,35 @@ class BannerPortada extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1B1530), Color(0xFF3A1838), Color(0xFF7A0E45)],
-          ),
+  Widget build(BuildContext context) => Centrado(
+        ancho: ancho,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 26, 16, 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(icono, size: 16, color: gris),
+              const SizedBox(width: 6),
+              Text(rotulo, style: const TextStyle(color: gris, fontSize: 13.5)),
+            ]),
+            const SizedBox(height: 8),
+            Text(titulo,
+                style: const TextStyle(
+                    color: marino,
+                    fontSize: 30,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5)),
+            if (subtitulo != null) ...[
+              const SizedBox(height: 8),
+              Text(subtitulo!, style: const TextStyle(color: gris, fontSize: 15.5, height: 1.4)),
+            ],
+            if (child != null) ...[const SizedBox(height: 18), child!],
+          ]),
         ),
-        child: Stack(children: [
-          Positioned(
-            right: -30,
-            bottom: -40,
-            child: Icon(icono, size: 220, color: Colors.white.withValues(alpha: 0.07)),
-          ),
-          Centrado(
-            ancho: ancho,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 30, 20, 30),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(rotulo.toUpperCase(),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.2)),
-                const SizedBox(height: 8),
-                Text(titulo,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800)),
-                if (subtitulo != null) ...[
-                  const SizedBox(height: 8),
-                  Text(subtitulo!,
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 15)),
-                ],
-                if (child != null) ...[const SizedBox(height: 20), child!],
-              ]),
-            ),
-          ),
-        ]),
       );
 }
 
-/// Título de sección en negritas, como "Principales destinos".
+/// Título de sección en negritas.
 class TituloSeccion extends StatelessWidget {
   final String texto;
   final String? rotulo;
@@ -287,19 +287,18 @@ class TituloSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 10),
+        padding: const EdgeInsets.only(top: 22, bottom: 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (rotulo != null)
-            Text(rotulo!.toUpperCase(),
-                style: const TextStyle(
-                    color: magenta, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
+            Text(rotulo!, style: const TextStyle(color: gris, fontSize: 13)),
           Text(texto,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: tinta)),
+              style: const TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.w800, color: marino, letterSpacing: -0.3)),
         ]),
       );
 }
 
-/// Una ventaja con icono magenta, título y descripción (fila de beneficios bajo la portada).
+/// Una ventaja con icono en círculo lavanda, título y descripción.
 class Ventaja extends StatelessWidget {
   final IconData icono;
   final String titulo;
@@ -307,12 +306,21 @@ class Ventaja extends StatelessWidget {
   const Ventaja(this.icono, this.titulo, this.texto, {super.key});
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icono, color: magenta, size: 30),
-        const SizedBox(height: 8),
-        Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
-        const SizedBox(height: 4),
-        Text(texto, style: const TextStyle(color: gris, fontSize: 13)),
+  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(color: lavanda, shape: BoxShape.circle),
+          child: Icon(icono, color: marino, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+            const SizedBox(height: 2),
+            Text(texto, style: const TextStyle(color: gris, fontSize: 13)),
+          ]),
+        ),
       ]);
 }
 
@@ -323,7 +331,7 @@ class FilaVentajas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final columnas = c.maxWidth > 560 ? ventajas.length : 1;
+        final columnas = c.maxWidth > 600 ? ventajas.length : 1;
         final ancho = (c.maxWidth - 20 * (columnas - 1)) / columnas;
         return Wrap(spacing: 20, runSpacing: 16, children: [
           for (final v in ventajas) SizedBox(width: ancho, child: v),

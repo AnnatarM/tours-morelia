@@ -35,7 +35,7 @@ class VistaReserva extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Card(
         color: colores.primaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(children: [
@@ -49,10 +49,10 @@ class VistaReserva extends StatelessWidget {
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               SelectableText(r.folio,
                   style: texto.displaySmall?.copyWith(
-                      color: magenta, letterSpacing: 4, fontWeight: FontWeight.w800)),
+                      color: marino, letterSpacing: 4, fontWeight: FontWeight.w800)),
               IconButton(
                 tooltip: 'Copiar folio',
-                icon: const Icon(Icons.copy, color: magenta),
+                icon: const Icon(Icons.copy, color: marino),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: r.folio));
                   ScaffoldMessenger.of(context)
@@ -60,7 +60,7 @@ class VistaReserva extends StatelessWidget {
                 },
               ),
             ]),
-            const Text('Guárdalo para consultar tu reserva', style: TextStyle(color: tinta)),
+            const Text('Guárdalo para consultar tu reserva', style: TextStyle(color: marino)),
           ]),
         ),
       ),

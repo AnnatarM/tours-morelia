@@ -57,7 +57,7 @@ const etiquetas = {
 
 String etiqueta(String clave) => etiquetas[clave] ?? clave;
 
-/// Etiqueta tipo píldora con el icono y color del tipo.
+/// Etiqueta azul marino con el icono y nombre del tipo (va sobre la imagen del tour).
 class ChipTipo extends StatelessWidget {
   final String tipo;
   const ChipTipo(this.tipo, {super.key});
@@ -65,13 +65,19 @@ class ChipTipo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = estiloDe(tipo);
-    return Chip(
-      avatar: Icon(e.icono, size: 16, color: e.color),
-      label: Text(e.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
-      shape: const StadiumBorder(),
-      side: BorderSide.none,
-      backgroundColor: Colors.white,
-      visualDensity: VisualDensity.compact,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF020226),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(e.icono, size: 13, color: Colors.white),
+        const SizedBox(width: 5),
+        Text(e.nombre,
+            style: const TextStyle(
+                color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+      ]),
     );
   }
 }

@@ -87,8 +87,8 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
               child: CustomScrollView(slivers: [
                 SliverToBoxAdapter(
                   child: BannerPortada(
-                    rotulo: 'Catálogo de tours',
-                    titulo: 'Visitas guiadas y excursiones por Morelia',
+                    rotulo: 'Catálogo de tours · Morelia, Michoacán',
+                    titulo: 'Tours y actividades en Morelia',
                     icono: Icons.map,
                     ancho: anchoAmplio,
                     child: ConstrainedBox(
@@ -97,11 +97,12 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                         controller: _busqueda,
                         hintText: 'Buscar por nombre o descripción',
                         onChanged: _alEscribir,
+                        leading: const Icon(Icons.search, color: marino),
                         trailing: [
-                          IconButton.filled(
-                            tooltip: 'Buscar',
+                          FilledButton(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
                             onPressed: _recargar,
-                            icon: const Icon(Icons.search),
+                            child: const Text('Buscar'),
                           ),
                         ],
                       ),
@@ -114,14 +115,22 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const SizedBox(height: 6),
                       _filtros(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: TituloSeccion(
-                          _tipo == null
-                              ? 'Las actividades más destacadas'
-                              : 'Tours de tipo ${estiloDe(_tipo!).nombre.toLowerCase()}',
+                      if (tours != null && tours.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
+                          child: Text.rich(TextSpan(
+                            style: const TextStyle(color: gris, fontSize: 13.5),
+                            children: [
+                              TextSpan(text: '${tours.length} resultados: '),
+                              TextSpan(
+                                  text: _tipo == null
+                                      ? 'Morelia, Michoacán'
+                                      : 'Morelia · ${estiloDe(_tipo!).nombre}',
+                                  style: const TextStyle(
+                                      color: marino, fontWeight: FontWeight.w700)),
+                            ],
+                          )),
                         ),
-                      ),
                     ]),
                   ),
                 ),
@@ -141,10 +150,10 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                         .copyWith(bottom: 28),
                     sliver: SliverGrid.builder(
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 290,
-                        mainAxisExtent: 350,
-                        crossAxisSpacing: 18,
-                        mainAxisSpacing: 18,
+                        maxCrossAxisExtent: 300,
+                        mainAxisExtent: 340,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 22,
                       ),
                       itemCount: tours.length,
                       itemBuilder: (context, i) => TarjetaTour(tours[i]),
@@ -167,7 +176,6 @@ class TarjetaTour extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final e = estiloDe(tour.tipo);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -175,43 +183,38 @@ class TarjetaTour extends StatelessWidget {
         onTap: () => _abrirDetalle(context, tour),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ImagenTipo(tour.tipo,
-              alto: 150,
-              icono: 46,
+              alto: 170,
+              icono: 48,
               encima: Positioned(left: 10, top: 10, child: ChipTipo(tour.tipo))),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Morelia · ${e.nombre}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: gris, fontSize: 12.5)),
-                const SizedBox(height: 3),
                 Text(tour.nombre,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 15.5, height: 1.25)),
+                        fontWeight: FontWeight.w800, fontSize: 16.5, height: 1.25)),
                 const SizedBox(height: 6),
-                Row(children: [
-                  const Icon(Icons.schedule, size: 15, color: magenta),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text('${horas(tour.duracionHoras)} · sale ${hora(tour.horaSalida)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, color: tinta)),
-                  ),
-                ]),
+                Text('${horas(tour.duracionHoras)} • Sale a las ${hora(tour.horaSalida)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13.5, color: gris)),
                 const Spacer(),
-                const Text('Desde', style: TextStyle(color: gris, fontSize: 12.5)),
-                Text.rich(TextSpan(children: [
-                  TextSpan(
-                      text: pesos(tour.precioMxn),
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-                  const TextSpan(
-                      text: ' MXN', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                ])),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text.rich(TextSpan(children: [
+                    const TextSpan(
+                        text: 'Desde ', style: TextStyle(color: gris, fontSize: 13.5)),
+                    TextSpan(
+                        text: '${pesos(tour.precioMxn)} MXN',
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  ])),
+                ),
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('por persona', style: TextStyle(color: gris, fontSize: 12)),
+                ),
               ]),
             ),
           ),
@@ -235,8 +238,8 @@ class FilaTour extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: SizedBox.square(
           dimension: 52, child: ImagenTipo(tour.tipo, radio: 8, icono: 22)),
-      title: Text(tour.nombre, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text('${e.nombre} · ${horas(tour.duracionHoras)} · sale ${hora(tour.horaSalida)}',
+      title: Text(tour.nombre, style: const TextStyle(fontWeight: FontWeight.w800)),
+      subtitle: Text('${e.nombre} • ${horas(tour.duracionHoras)} • sale ${hora(tour.horaSalida)}',
           style: const TextStyle(color: gris)),
       trailing: accion ??
           Column(

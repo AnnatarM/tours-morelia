@@ -37,13 +37,15 @@ class _PantallaConsultaFolioState extends State<PantallaConsultaFolio> {
         appBar: barraMarca(),
         body: ListView(children: [
           BannerPortada(
-            rotulo: 'Consultar reserva',
-            titulo: 'Tu reserva, a la mano',
+            rotulo: 'Reservas con folio',
+            titulo: 'Consulta tu reserva',
             subtitulo: 'Escribe el folio que recibiste al reservar.',
             icono: Icons.confirmation_number,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 4, 4, 4),
-              decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
+              padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
+              decoration: const ShapeDecoration(
+                  color: Colors.white,
+                  shape: StadiumBorder(side: BorderSide(color: borde, width: 1.5))),
               child: Row(children: [
                 Expanded(
                   child: TextField(

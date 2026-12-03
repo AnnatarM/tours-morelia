@@ -121,8 +121,7 @@ void main() {
   testWidgets('el catálogo lista y filtra por tipo', (tester) async {
     await tester.pumpWidget(AppTours(api: apiFalsa()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Catálogo'));
-    await tester.pumpAndSettle();
+    await abrirSeccion(tester, 'Catálogo');
     expect(find.text('Leyendas de Morelia'), findsOneWidget);
 
     final aventura = find.widgetWithText(FilterChip, 'Aventura');
@@ -136,8 +135,7 @@ void main() {
   testWidgets('un folio inexistente muestra el error del servidor', (tester) async {
     await tester.pumpWidget(AppTours(api: apiFalsa()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mi reserva'));
-    await tester.pumpAndSettle();
+    await abrirSeccion(tester, 'Mi reserva');
 
     await tester.enterText(find.byKey(const ValueKey('campo_folio')), 'noexiste');
     await tester.tap(find.text('Buscar'));
@@ -176,12 +174,19 @@ void main() {
 Future<void> abrirChat(WidgetTester tester) async {
   await tester.pumpWidget(AppTours(api: apiFalsa()));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Asistente').last);
-  await tester.pumpAndSettle();
+  await abrirSeccion(tester, 'Asistente');
 }
 
 Future<void> escribir(WidgetTester tester, String texto) async {
   await tester.enterText(find.byKey(const ValueKey('campo_chat')), texto);
   await tester.tap(find.byKey(const ValueKey('boton_enviar')));
+  await tester.pumpAndSettle();
+}
+
+/// Abre el menú lateral y elige una sección.
+Future<void> abrirSeccion(WidgetTester tester, String nombre) async {
+  await tester.tap(find.byTooltip('Menú'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(nombre).last);
   await tester.pumpAndSettle();
 }

@@ -43,19 +43,21 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
             final e = estiloDe(t.tipo);
             final texto = Theme.of(context).textTheme;
             return ListView(children: [
-              ImagenTipo(t.tipo,
-                  alto: 240,
-                  icono: 80,
-                  encima: Positioned(left: 16, bottom: 16, child: ChipTipo(t.tipo))),
               Centrado(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('Morelia · ${e.nombre}', style: const TextStyle(color: gris)),
+                    Text('Morelia, Michoacán · ${e.nombre}', style: const TextStyle(color: gris)),
                     const SizedBox(height: 4),
-                    Text(t.nombre, style: texto.headlineSmall),
-                    const SizedBox(height: 8),
-                    Wrap(spacing: 16, runSpacing: 4, children: [
+                    Text(t.nombre, style: texto.headlineMedium?.copyWith(letterSpacing: -0.5)),
+                    const SizedBox(height: 16),
+                    ImagenTipo(t.tipo,
+                        alto: 280,
+                        radio: 12,
+                        icono: 84,
+                        encima: Positioned(left: 14, top: 14, child: ChipTipo(t.tipo))),
+                    const SizedBox(height: 16),
+                    Wrap(spacing: 20, runSpacing: 6, children: [
                       _resumen(Icons.schedule, horas(t.duracionHoras)),
                       _resumen(Icons.departure_board, 'Sale ${hora(t.horaSalida)}'),
                       if (t.cupo != null) _resumen(Icons.groups_outlined, 'Hasta ${t.cupo}'),
@@ -64,8 +66,10 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
                     Text(t.descripcion ?? '', style: texto.bodyLarge?.copyWith(height: 1.5)),
                     const SizedBox(height: 20),
                     Card(
-                      color: rosaClaro,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: borde),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(18),
                         child: Wrap(
@@ -114,7 +118,7 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
       );
 
   Widget _resumen(IconData icono, String texto) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icono, size: 17, color: magenta),
+        Icon(icono, size: 18, color: marino),
         const SizedBox(width: 4),
         Text(texto, style: const TextStyle(fontWeight: FontWeight.w600)),
       ]);
