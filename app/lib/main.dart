@@ -31,8 +31,7 @@ class AppTours extends StatelessWidget {
         child: MaterialApp(
           title: 'Tours Morelia',
           debugShowCheckedModeBanner: false,
-          theme: crearTema(Brightness.light),
-          darkTheme: crearTema(Brightness.dark),
+          theme: crearTema(),
           home: const Inicio(),
         ),
       );
@@ -59,7 +58,9 @@ class _InicioState extends State<Inicio> {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: IndexedStack(index: _seccion, children: _paginas),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: borde))),
+          child: NavigationBar(
           selectedIndex: _seccion,
           onDestinationSelected: (i) => setState(() => _seccion = i),
           destinations: const [
@@ -72,6 +73,7 @@ class _InicioState extends State<Inicio> {
             NavigationDestination(icon: Icon(Icons.confirmation_number_outlined),
                 selectedIcon: Icon(Icons.confirmation_number), label: 'Mi reserva'),
           ],
+          ),
         ),
       );
 }

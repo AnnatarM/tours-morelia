@@ -46,73 +46,182 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
     super.dispose();
   }
 
+  Widget _filtros() => SizedBox(
+        height: 56,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          children: [
+            for (final e in estilosTipo.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FilterChip(
+                  avatar: Icon(e.value.icono,
+                      size: 18, color: _tipo == e.key ? Colors.white : e.value.color),
+                  label: Text(e.value.nombre),
+                  selected: _tipo == e.key,
+                  showCheckmark: false,
+                  onSelected: (s) {
+                    _tipo = s ? e.key : null;
+                    _recargar();
+                  },
+                ),
+              ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Catálogo de tours')),
-        body: Centrado(
-          child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: SearchBar(
-              controller: _busqueda,
-              hintText: 'Buscar por nombre o descripción',
-              leading: const Icon(Icons.search),
-              onChanged: _alEscribir,
-              elevation: const WidgetStatePropertyAll(0),
-            ),
-          ),
-          SizedBox(
-            height: 56,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: [
-                for (final e in estilosTipo.entries)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilterChip(
-                      avatar: Icon(e.value.icono, size: 18),
-                      label: Text(e.value.nombre),
-                      selected: _tipo == e.key,
-                      onSelected: (s) {
-                        _tipo = s ? e.key : null;
-                        _recargar();
-                      },
+        appBar: barraMarca(),
+        body: FutureBuilder<List<Tour>>(
+          future: _tours,
+          builder: (context, snap) {
+            final cargando = snap.connectionState != ConnectionState.done;
+            final tours = cargando || snap.hasError ? null : snap.data!;
+            return RefreshIndicator(
+              onRefresh: () async {
+                _recargar();
+                await _tours;
+              },
+              child: CustomScrollView(slivers: [
+                SliverToBoxAdapter(
+                  child: BannerPortada(
+                    rotulo: 'Catálogo de tours',
+                    titulo: 'Visitas guiadas y excursiones por Morelia',
+                    icono: Icons.map,
+                    ancho: anchoAmplio,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: SearchBar(
+                        controller: _busqueda,
+                        hintText: 'Buscar por nombre o descripción',
+                        onChanged: _alEscribir,
+                        trailing: [
+                          IconButton.filled(
+                            tooltip: 'Buscar',
+                            onPressed: _recargar,
+                            icon: const Icon(Icons.search),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<Tour>>(
-              future: _tours,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snap.hasError) return VistaError(snap.error!, reintentar: _recargar);
-                final tours = snap.data!;
-                if (tours.isEmpty) return const Center(child: Text('Sin resultados'));
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    _recargar();
-                    await _tours;
-                  },
-                  child: ListView.separated(
-                    itemCount: tours.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) => FilaTour(tours[i]),
+                ),
+                SliverToBoxAdapter(
+                  child: Centrado(
+                    ancho: anchoAmplio,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const SizedBox(height: 6),
+                      _filtros(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: TituloSeccion(
+                          _tipo == null
+                              ? 'Las actividades más destacadas'
+                              : 'Tours de tipo ${estiloDe(_tipo!).nombre.toLowerCase()}',
+                        ),
+                      ),
+                    ]),
                   ),
-                );
-              },
-            ),
-          ),
-        ]),
+                ),
+                if (cargando)
+                  const SliverFillRemaining(
+                      hasScrollBody: false, child: Center(child: CircularProgressIndicator()))
+                else if (snap.hasError)
+                  SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: VistaError(snap.error!, reintentar: _recargar))
+                else if (tours!.isEmpty)
+                  const SliverFillRemaining(
+                      hasScrollBody: false, child: Center(child: Text('Sin resultados')))
+                else
+                  SliverPadding(
+                    padding: margenCentrado(context, vertical: 0, ancho: anchoAmplio)
+                        .copyWith(bottom: 28),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 290,
+                        mainAxisExtent: 350,
+                        crossAxisSpacing: 18,
+                        mainAxisSpacing: 18,
+                      ),
+                      itemCount: tours.length,
+                      itemBuilder: (context, i) => TarjetaTour(tours[i]),
+                    ),
+                  ),
+              ]),
+            );
+          },
         ),
       );
 }
 
-/// Renglón reutilizable: catálogo y tours sugeridos.
+void _abrirDetalle(BuildContext context, Tour tour) => Navigator.of(context)
+    .push(MaterialPageRoute(builder: (_) => PantallaDetalleTour(tour.id)));
+
+/// Tarjeta del catálogo: imagen arriba, nombre, datos y precio "Desde".
+class TarjetaTour extends StatelessWidget {
+  final Tour tour;
+  const TarjetaTour(this.tour, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = estiloDe(tour.tipo);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _abrirDetalle(context, tour),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ImagenTipo(tour.tipo,
+              alto: 150,
+              icono: 46,
+              encima: Positioned(left: 10, top: 10, child: ChipTipo(tour.tipo))),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Morelia · ${e.nombre}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: gris, fontSize: 12.5)),
+                const SizedBox(height: 3),
+                Text(tour.nombre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15.5, height: 1.25)),
+                const SizedBox(height: 6),
+                Row(children: [
+                  const Icon(Icons.schedule, size: 15, color: magenta),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text('${horas(tour.duracionHoras)} · sale ${hora(tour.horaSalida)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, color: tinta)),
+                  ),
+                ]),
+                const Spacer(),
+                const Text('Desde', style: TextStyle(color: gris, fontSize: 12.5)),
+                Text.rich(TextSpan(children: [
+                  TextSpan(
+                      text: pesos(tour.precioMxn),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  const TextSpan(
+                      text: ' MXN', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                ])),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Renglón reutilizable: tours sugeridos y respuestas del asistente.
 class FilaTour extends StatelessWidget {
   final Tour tour;
   final VoidCallback? alTocar;
@@ -123,17 +232,23 @@ class FilaTour extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = estiloDe(tour.tipo);
     return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: e.color.withValues(alpha: 0.12),
-        child: Icon(e.icono, color: e.color),
-      ),
-      title: Text(tour.nombre),
-      subtitle: Text('${e.nombre} · ${horas(tour.duracionHoras)} · sale ${hora(tour.horaSalida)}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: SizedBox.square(
+          dimension: 52, child: ImagenTipo(tour.tipo, radio: 8, icono: 22)),
+      title: Text(tour.nombre, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text('${e.nombre} · ${horas(tour.duracionHoras)} · sale ${hora(tour.horaSalida)}',
+          style: const TextStyle(color: gris)),
       trailing: accion ??
-          Text(pesos(tour.precioMxn), style: Theme.of(context).textTheme.titleSmall),
-      onTap: alTocar ??
-          () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => PantallaDetalleTour(tour.id))),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text('Desde', style: TextStyle(color: gris, fontSize: 11)),
+              Text(pesos(tour.precioMxn),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            ],
+          ),
+      onTap: alTocar ?? () => _abrirDetalle(context, tour),
     );
   }
 }

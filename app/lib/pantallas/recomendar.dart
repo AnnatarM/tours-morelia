@@ -99,7 +99,7 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('¿Qué tour les conviene?')),
+        appBar: barraMarca(),
         body: FutureBuilder<OpcionesFormulario>(
           future: _opciones,
           builder: (context, snap) {
@@ -117,55 +117,93 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
         ),
       );
 
+  /// Acomoda los campos en dos columnas cuando hay espacio.
+  Widget _rejilla(List<Widget> campos) => LayoutBuilder(builder: (context, c) {
+        final columnas = c.maxWidth > 520 ? 2 : 1;
+        final ancho = (c.maxWidth - 14 * (columnas - 1)) / columnas;
+        return Wrap(spacing: 14, runSpacing: 14, children: [
+          for (final campo in campos) SizedBox(width: ancho, child: campo),
+        ]);
+      });
+
   Widget _formulario(OpcionesFormulario o) => Form(
         key: _form,
         child: ListView(
-          padding: margenCentrado(context),
           children: [
-            Text('Cuéntanos sobre el grupo',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            for (final e in _numericos.entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: TextFormField(
-                  key: ValueKey('campo_${e.key}'),
-                  controller: _controles[e.key],
-                  decoration: InputDecoration(
-                      labelText: e.value.$1),
-                  keyboardType: TextInputType.numberWithOptions(decimal: e.value.$3),
-                  validator: (t) => _validar(e.key, t),
-                ),
-              ),
-            for (final e in o.opciones.entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('opcion_${e.key}'),
-                  initialValue: _elegidos[e.key],
-                  decoration: InputDecoration(
-                      labelText: etiqueta(e.key)),
-                  items: [
-                    for (final v in e.value) DropdownMenuItem(value: v, child: Text(etiqueta(v)))
-                  ],
-                  onChanged: (v) => _elegidos[e.key] = v!,
-                ),
-              ),
-            SwitchListTile(
-              title: const Text('Alguien tiene movilidad reducida'),
-              value: _movilidadReducida,
-              onChanged: (v) => setState(() => _movilidadReducida = v),
-              contentPadding: EdgeInsets.zero,
+            const BannerPortada(
+              rotulo: 'Tours en Morelia',
+              titulo: '¿Qué tour les conviene?',
+              subtitulo: 'Cuéntanos cómo es su grupo y te decimos qué tipo de recorrido '
+                  'disfrutarán más: cultural, gastronómico, naturaleza, aventura o nocturno.',
+              icono: Icons.account_balance,
             ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const ValueKey('boton_recomendar'),
-              onPressed: _enviando ? null : _enviar,
-              icon: _enviando
-                  ? const SizedBox.square(
-                      dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.auto_awesome),
-              label: const Text('Recomendar'),
+            Centrado(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const FilaVentajas([
+                    Ventaja(Icons.auto_awesome_outlined, 'Recomendación a la medida',
+                        'Un modelo entrenado con miles de solicitudes de grupos.'),
+                    Ventaja(Icons.verified_user_outlined, 'Reglas de la agencia',
+                        'Clima, horario y movilidad se revisan siempre.'),
+                    Ventaja(Icons.confirmation_number_outlined, 'Reserva con folio',
+                        'Consulta tu reserva cuando quieras.'),
+                  ]),
+                  const TituloSeccion('Cuéntanos sobre el grupo'),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _rejilla([
+                          for (final e in _numericos.entries)
+                            TextFormField(
+                              key: ValueKey('campo_${e.key}'),
+                              controller: _controles[e.key],
+                              decoration: InputDecoration(labelText: e.value.$1),
+                              keyboardType:
+                                  TextInputType.numberWithOptions(decimal: e.value.$3),
+                              validator: (t) => _validar(e.key, t),
+                            ),
+                          for (final e in o.opciones.entries)
+                            DropdownButtonFormField<String>(
+                              key: ValueKey('opcion_${e.key}'),
+                              initialValue: _elegidos[e.key],
+                              decoration: InputDecoration(labelText: etiqueta(e.key)),
+                              items: [
+                                for (final v in e.value)
+                                  DropdownMenuItem(value: v, child: Text(etiqueta(v)))
+                              ],
+                              onChanged: (v) => _elegidos[e.key] = v!,
+                            ),
+                        ]),
+                        const SizedBox(height: 6),
+                        SwitchListTile(
+                          title: const Text('Alguien tiene movilidad reducida'),
+                          value: _movilidadReducida,
+                          onChanged: (v) => setState(() => _movilidadReducida = v),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.icon(
+                            key: const ValueKey('boton_recomendar'),
+                            onPressed: _enviando ? null : _enviar,
+                            iconAlignment: IconAlignment.end,
+                            icon: _enviando
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2, color: Colors.white))
+                                : const Icon(Icons.arrow_forward),
+                            label: const Text('Recomendar'),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ]),
+              ),
             ),
           ],
         ),

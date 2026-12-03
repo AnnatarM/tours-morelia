@@ -57,7 +57,7 @@ const etiquetas = {
 
 String etiqueta(String clave) => etiquetas[clave] ?? clave;
 
-/// Chip con el icono y color del tipo.
+/// Etiqueta tipo píldora con el icono y color del tipo.
 class ChipTipo extends StatelessWidget {
   final String tipo;
   const ChipTipo(this.tipo, {super.key});
@@ -66,11 +66,52 @@ class ChipTipo extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = estiloDe(tipo);
     return Chip(
-      avatar: Icon(e.icono, size: 18, color: e.color),
-      label: Text(e.nombre),
-      side: BorderSide(color: e.color.withValues(alpha: 0.4)),
-      backgroundColor: e.color.withValues(alpha: 0.08),
+      avatar: Icon(e.icono, size: 16, color: e.color),
+      label: Text(e.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      backgroundColor: Colors.white,
       visualDensity: VisualDensity.compact,
+    );
+  }
+}
+
+/// Imagen de portada de un tour: degradado del color de su tipo con el icono grande
+/// (el catálogo no trae fotos).
+class ImagenTipo extends StatelessWidget {
+  final String tipo;
+  final double? alto;
+  final double radio;
+  final double icono;
+  final Widget? encima;
+  const ImagenTipo(this.tipo,
+      {super.key, this.alto, this.radio = 0, this.icono = 56, this.encima});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = estiloDe(tipo);
+    final oscuro = Color.lerp(e.color, Colors.black, 0.45)!;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radio),
+      child: Container(
+        height: alto,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(e.color, Colors.white, 0.15)!, oscuro],
+          ),
+        ),
+        child: Stack(fit: StackFit.expand, children: [
+          Positioned(
+            right: -icono * 0.25,
+            bottom: -icono * 0.3,
+            child: Icon(e.icono, size: icono * 2.2, color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          Center(child: Icon(e.icono, size: icono, color: Colors.white)),
+          ?encima,
+        ]),
+      ),
     );
   }
 }

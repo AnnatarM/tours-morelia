@@ -17,71 +17,105 @@ class PantallaResultado extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = recomendacion;
     final e = estiloDe(r.tipo);
-    final texto = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Recomendación')),
-      body: ListView(padding: margenCentrado(context), children: [
-        Card(
-          color: e.color.withValues(alpha: 0.1),
+      body: ListView(children: [
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [const Color(0xFF1B1530), Color.lerp(e.color, Colors.black, 0.35)!],
+            ),
+          ),
+          child: Centrado(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
+              child: Row(children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(e.icono, size: 40, color: e.color),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('LES RECOMENDAMOS',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2)),
+                    const SizedBox(height: 4),
+                    Text('Tour ${e.nombre.toLowerCase()}',
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text('Confianza del modelo: ${porcentaje(r.confianza)}',
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        Centrado(
           child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(children: [
-              Icon(e.icono, size: 48, color: e.color),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Les recomendamos', style: texto.labelLarge),
-                  Text('Tour ${e.nombre.toLowerCase()}', style: texto.headlineSmall),
-                  Text('Confianza del modelo: ${porcentaje(r.confianza)}'),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (r.corregido)
+                Card(
+                  color: colores.tertiaryContainer,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  child: ListTile(
+                    leading: Icon(Icons.rule, color: colores.onTertiaryContainer),
+                    title: Text('Ajustado por las reglas de la agencia',
+                        style: TextStyle(
+                            color: colores.onTertiaryContainer, fontWeight: FontWeight.w700)),
+                    subtitle: Text(r.motivo, style: const TextStyle(color: tinta)),
+                  ),
+                ),
+              if (r.plan != null) ...[
+                const TituloSeccion('Plan del recorrido'),
+                Card(
+                  child: Column(children: [
+                    ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: Text('${r.plan!.guias} guía${r.plan!.guias == 1 ? '' : 's'}'),
+                        subtitle: Text(r.plan!.indicacion)),
+                    const Divider(indent: 16, endIndent: 16),
+                    ListTile(
+                        leading: const Icon(Icons.backpack_outlined),
+                        title: const Text('Qué llevar'),
+                        subtitle: Text(r.plan!.llevar.join(' · '))),
+                  ]),
+                ),
+              ],
+              const TituloSeccion('Cómo decidió el modelo'),
+              Card(child: Column(children: [for (final f in r.ranking) _FilaRanking(f, r.tipo)])),
+              const TituloSeccion('Tours sugeridos'),
+              if (r.toursSugeridos.isEmpty)
+                const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('No hay tours de este tipo en el catálogo')),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  for (final t in r.toursSugeridos)
+                    FilaTour(t,
+                        alTocar: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => PantallaDetalleTour(t.id,
+                                alReservar: (tour) => reservar(context, tour, solicitud))))),
                 ]),
               ),
             ]),
           ),
-        ),
-        if (r.corregido)
-          Card(
-            color: colores.tertiaryContainer,
-            child: ListTile(
-              leading: Icon(Icons.rule, color: colores.onTertiaryContainer),
-              title: Text('Ajustado por las reglas de la agencia',
-                  style: TextStyle(color: colores.onTertiaryContainer)),
-              subtitle: Text(r.motivo, style: TextStyle(color: colores.onTertiaryContainer)),
-            ),
-          ),
-        if (r.plan != null) ...[
-          const SizedBox(height: 16),
-          Text('Plan del recorrido', style: texto.titleMedium),
-          Card(
-            child: Column(children: [
-              ListTile(
-                  leading: const Icon(Icons.badge_outlined),
-                  title: Text('${r.plan!.guias} guía${r.plan!.guias == 1 ? '' : 's'}'),
-                  subtitle: Text(r.plan!.indicacion)),
-              ListTile(
-                  leading: const Icon(Icons.backpack_outlined),
-                  title: const Text('Qué llevar'),
-                  subtitle: Text(r.plan!.llevar.join(' · '))),
-            ]),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Text('Cómo decidió el modelo', style: texto.titleMedium),
-        Card(child: Column(children: [for (final f in r.ranking) _FilaRanking(f, r.tipo)])),
-        const SizedBox(height: 16),
-        Text('Tours sugeridos', style: texto.titleMedium),
-        if (r.toursSugeridos.isEmpty)
-          const Padding(
-              padding: EdgeInsets.all(16), child: Text('No hay tours de este tipo en el catálogo')),
-        Card(
-          child: Column(children: [
-            for (final t in r.toursSugeridos)
-              FilaTour(t,
-                  alTocar: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PantallaDetalleTour(t.id,
-                          alReservar: (tour) => reservar(context, tour, solicitud))))),
-          ]),
         ),
       ]),
     );
@@ -100,15 +134,17 @@ class _FilaRanking extends StatelessWidget {
     return ListTile(
       leading: Icon(fila.posible ? e.icono : Icons.block, color: fila.posible ? e.color : apagado),
       title: Row(children: [
-        Expanded(child: Text(e.nombre)),
-        if (fila.tipo == elegido) const Icon(Icons.check_circle, size: 18),
+        Expanded(child: Text(e.nombre, style: const TextStyle(fontWeight: FontWeight.w600))),
+        if (fila.tipo == elegido) const Icon(Icons.check_circle, size: 18, color: verde),
         const SizedBox(width: 8),
-        Text(porcentaje(fila.probabilidad)),
+        Text(porcentaje(fila.probabilidad), style: const TextStyle(fontWeight: FontWeight.w700)),
       ]),
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 4),
         LinearProgressIndicator(
           value: fila.probabilidad,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(3),
           color: fila.posible ? e.color : apagado,
           backgroundColor: e.color.withValues(alpha: 0.1),
         ),

@@ -91,54 +91,78 @@ class _PantallaChatState extends State<PantallaChat> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Asistente')),
-        body: Centrado(
-          child: Column(children: [
+        appBar: barraMarca(),
+        backgroundColor: fondoGris,
+        body: Column(children: [
           Expanded(
             child: _mensajes.isEmpty
                 ? _Bienvenida(alElegir: _enviar)
-                : ListView.builder(
-                    controller: _desplazamiento,
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _mensajes.length,
-                    itemBuilder: (context, i) => _Burbuja(
-                      _mensajes[i],
-                      irARecomendar: widget.irARecomendar,
-                      reintentar: _enviar,
+                : Centrado(
+                    child: ListView.builder(
+                      controller: _desplazamiento,
+                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+                      itemCount: _mensajes.length,
+                      itemBuilder: (context, i) => _Burbuja(
+                        _mensajes[i],
+                        irARecomendar: widget.irARecomendar,
+                        reintentar: _enviar,
+                      ),
                     ),
                   ),
           ),
-          if (_enviando) const LinearProgressIndicator(),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              child: Row(children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('campo_chat'),
-                    controller: _texto,
-                    maxLength: 500,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _enviar(),
-                    decoration: const InputDecoration(
-                      hintText: 'Pregunta por tu folio, un tour o el clima…',
-                      counterText: '',
+          if (_enviando) const LinearProgressIndicator(minHeight: 2),
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(top: BorderSide(color: borde)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Centrado(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Row(children: [
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey('campo_chat'),
+                        controller: _texto,
+                        maxLength: 500,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _enviar(),
+                        decoration: InputDecoration(
+                          hintText: 'Pregunta por tu folio, un tour o el clima…',
+                          counterText: '',
+                          filled: true,
+                          fillColor: fondoGris,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(30)),
+                              borderSide: BorderSide(color: borde)),
+                          enabledBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(30)),
+                              borderSide: BorderSide(color: borde)),
+                          focusedBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(30)),
+                              borderSide: BorderSide(color: magenta, width: 2)),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      key: const ValueKey('boton_enviar'),
+                      tooltip: 'Enviar',
+                      iconSize: 22,
+                      style: IconButton.styleFrom(minimumSize: const Size(50, 50)),
+                      onPressed: _enviando ? null : _enviar,
+                      icon: const Icon(Icons.send),
+                    ),
+                  ]),
                 ),
-                const SizedBox(width: 4),
-                IconButton.filled(
-                  key: const ValueKey('boton_enviar'),
-                  tooltip: 'Enviar',
-                  onPressed: _enviando ? null : _enviar,
-                  icon: const Icon(Icons.send),
-                ),
-              ]),
+              ),
             ),
           ),
         ]),
-        ),
       );
 }
 
@@ -147,22 +171,60 @@ class _Bienvenida extends StatelessWidget {
   const _Bienvenida({required this.alElegir});
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.support_agent, size: 56, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 12),
-            Text('¿En qué te ayudo?', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 4),
-            const Text('Consulto tu reserva con el folio, te muestro tours y resuelvo dudas '
-                'de clima, qué llevar y cancelaciones.', textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-              for (final s in _sugerencias) ActionChip(label: Text(s), onPressed: () => alElegir(s)),
-            ]),
-          ]),
-        ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+        child: Column(children: [
+          Container(
+            width: double.infinity,
+            color: rosaClaro,
+            child: Centrado(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 36, 20, 36),
+                child: Column(children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const Icon(Icons.support_agent, size: 42, color: magenta),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('ASISTENTE 24/7',
+                      style: TextStyle(
+                          color: magenta,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2)),
+                  const SizedBox(height: 4),
+                  const Text('¿En qué te ayudo?',
+                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  const Text(
+                      'Consulto tu reserva con el folio, te muestro tours y resuelvo dudas '
+                      'de clima, qué llevar y cancelaciones.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: gris, fontSize: 15)),
+                ]),
+              ),
+            ),
+          ),
+          Centrado(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(children: [
+                const Text('Preguntas frecuentes',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+                  for (final s in _sugerencias)
+                    ActionChip(
+                      avatar: const Icon(Icons.chat_bubble_outline, size: 16),
+                      label: Text(s),
+                      onPressed: () => alElegir(s),
+                    ),
+                ]),
+              ]),
+            ),
+          ),
+        ]),
       );
 }
 
@@ -180,12 +242,12 @@ class _Burbuja extends StatelessWidget {
     final r = m.respuesta;
     final esError = !m.delComprador && r == null;
     final fondo = m.delComprador
-        ? colores.primaryContainer
+        ? magenta
         : esError
             ? colores.errorContainer
-            : colores.surfaceContainerHighest;
+            : Colors.white;
     final color = m.delComprador
-        ? colores.onPrimaryContainer
+        ? Colors.white
         : esError
             ? colores.onErrorContainer
             : colores.onSurface;
@@ -196,17 +258,26 @@ class _Burbuja extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 520),
         child: Card(
           color: fondo,
-          margin: const EdgeInsets.symmetric(vertical: 4),
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          shape: RoundedRectangleBorder(
+            side: m.delComprador ? BorderSide.none : const BorderSide(color: borde),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: Radius.circular(m.delComprador ? 18 : 4),
+              bottomRight: Radius.circular(m.delComprador ? 4 : 18),
+            ),
+          ),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (r != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text('Intención: ${r.intencion} · ${porcentaje(r.confianza)}',
-                      style: texto.labelSmall?.copyWith(color: colores.outline)),
+                      style: texto.labelSmall?.copyWith(color: magenta, fontWeight: FontWeight.w600)),
                 ),
-              Text(m.texto, style: TextStyle(color: color)),
+              Text(m.texto, style: TextStyle(color: color, fontSize: 15, height: 1.4)),
               if (r?.fuente != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -225,7 +296,8 @@ class _Burbuja extends StatelessWidget {
                 ),
               if (r != null && r.tours.isNotEmpty)
                 Card(
-                  margin: const EdgeInsets.only(top: 8),
+                  margin: const EdgeInsets.only(top: 10),
+                  clipBehavior: Clip.antiAlias,
                   child: Column(children: [for (final t in r.tours) FilaTour(t)]),
                 ),
               if (r?.accion == 'abrir_recomendar' && irARecomendar != null)

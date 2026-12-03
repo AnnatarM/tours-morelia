@@ -34,33 +34,58 @@ class _PantallaConsultaFolioState extends State<PantallaConsultaFolio> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Consultar reserva')),
-        body: ListView(padding: margenCentrado(context), children: [
-          Row(children: [
-            Expanded(
-              child: TextField(
-                key: const ValueKey('campo_folio'),
-                controller: _folio,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(
-                    labelText: 'Folio', hintText: 'p. ej. 3FA9C21B'),
-                onSubmitted: (_) => _buscar(),
-              ),
+        appBar: barraMarca(),
+        body: ListView(children: [
+          BannerPortada(
+            rotulo: 'Consultar reserva',
+            titulo: 'Tu reserva, a la mano',
+            subtitulo: 'Escribe el folio que recibiste al reservar.',
+            icono: Icons.confirmation_number,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 4, 4, 4),
+              decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
+              child: Row(children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('campo_folio'),
+                    controller: _folio,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      hintText: 'Folio, p. ej. 3FA9C21B',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                      prefixIcon: Icon(Icons.confirmation_number_outlined, color: gris),
+                    ),
+                    onSubmitted: (_) => _buscar(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  onPressed: _buscar,
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text('Buscar'),
+                ),
+              ]),
             ),
-            const SizedBox(width: 8),
-            FilledButton(onPressed: _buscar, child: const Text('Buscar')),
-          ]),
-          const SizedBox(height: 16),
+          ),
           if (_consulta != null)
-            FutureBuilder<Reserva>(
-              future: _consulta,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snap.hasError) return VistaError(snap.error!);
-                return VistaReserva(snap.data!);
-              },
+            Centrado(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                child: FutureBuilder<Reserva>(
+                  future: _consulta,
+                  builder: (context, snap) {
+                    if (snap.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snap.hasError) return VistaError(snap.error!);
+                    return VistaReserva(snap.data!);
+                  },
+                ),
+              ),
             ),
         ]),
       );

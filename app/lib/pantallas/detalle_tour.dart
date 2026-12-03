@@ -40,35 +40,84 @@ class _PantallaDetalleTourState extends State<PantallaDetalleTour> {
                       }));
             }
             final t = snap.data!;
+            final e = estiloDe(t.tipo);
             final texto = Theme.of(context).textTheme;
-            return ListView(padding: margenCentrado(context), children: [
-              Text(t.nombre, style: texto.headlineSmall),
-              const SizedBox(height: 8),
-              Align(alignment: Alignment.centerLeft, child: ChipTipo(t.tipo)),
-              const SizedBox(height: 12),
-              Text(t.descripcion ?? '', style: texto.bodyLarge),
-              const SizedBox(height: 16),
-              Card(
-                child: Column(children: [
-                  _dato(Icons.payments_outlined, 'Precio', '${pesos(t.precioMxn)} por persona'),
-                  _dato(Icons.schedule, 'Duración', horas(t.duracionHoras)),
-                  _dato(Icons.departure_board, 'Salida', hora(t.horaSalida)),
-                  _dato(Icons.place_outlined, 'Punto de encuentro', t.puntoEncuentro ?? '—'),
-                  _dato(Icons.groups_outlined, 'Cupo', '${t.cupo ?? '—'} personas'),
-                ]),
-              ),
-              if (widget.alReservar != null) ...[
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () => widget.alReservar!(t),
-                  icon: const Icon(Icons.event_available),
-                  label: const Text('Reservar este tour'),
+            return ListView(children: [
+              ImagenTipo(t.tipo,
+                  alto: 240,
+                  icono: 80,
+                  encima: Positioned(left: 16, bottom: 16, child: ChipTipo(t.tipo))),
+              Centrado(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Text('Morelia · ${e.nombre}', style: const TextStyle(color: gris)),
+                    const SizedBox(height: 4),
+                    Text(t.nombre, style: texto.headlineSmall),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 16, runSpacing: 4, children: [
+                      _resumen(Icons.schedule, horas(t.duracionHoras)),
+                      _resumen(Icons.departure_board, 'Sale ${hora(t.horaSalida)}'),
+                      if (t.cupo != null) _resumen(Icons.groups_outlined, 'Hasta ${t.cupo}'),
+                    ]),
+                    const SizedBox(height: 16),
+                    Text(t.descripcion ?? '', style: texto.bodyLarge?.copyWith(height: 1.5)),
+                    const SizedBox(height: 20),
+                    Card(
+                      color: rosaClaro,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 12,
+                          children: [
+                            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              const Text('Desde', style: TextStyle(color: gris)),
+                              Text.rich(TextSpan(children: [
+                                TextSpan(
+                                    text: pesos(t.precioMxn),
+                                    style: const TextStyle(
+                                        fontSize: 24, fontWeight: FontWeight.w800)),
+                                const TextSpan(
+                                    text: ' MXN por persona',
+                                    style: TextStyle(fontWeight: FontWeight.w600)),
+                              ])),
+                            ]),
+                            if (widget.alReservar != null)
+                              FilledButton.icon(
+                                onPressed: () => widget.alReservar!(t),
+                                icon: const Icon(Icons.event_available),
+                                label: const Text('Reservar este tour'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const TituloSeccion('Información práctica'),
+                    Card(
+                      child: Column(children: [
+                        _dato(Icons.payments_outlined, 'Precio', '${pesos(t.precioMxn)} por persona'),
+                        _dato(Icons.schedule, 'Duración', horas(t.duracionHoras)),
+                        _dato(Icons.departure_board, 'Salida', hora(t.horaSalida)),
+                        _dato(Icons.place_outlined, 'Punto de encuentro', t.puntoEncuentro ?? '—'),
+                        _dato(Icons.groups_outlined, 'Cupo', '${t.cupo ?? '—'} personas'),
+                      ]),
+                    ),
+                  ]),
                 ),
-              ],
+              ),
             ]);
           },
         ),
       );
+
+  Widget _resumen(IconData icono, String texto) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icono, size: 17, color: magenta),
+        const SizedBox(width: 4),
+        Text(texto, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ]);
 
   Widget _dato(IconData icono, String titulo, String valor) => ListTile(
         leading: Icon(icono),
