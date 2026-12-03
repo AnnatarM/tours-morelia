@@ -79,6 +79,21 @@ flutter run --dart-define=API_URL=http://192.168.1.50:8000   # teléfono físico
 
 Todo el HTTP vive en `lib/api.dart`; las pantallas (`lib/pantallas/`) solo reciben objetos de `lib/modelos.dart`.
 
+### APK para teléfono Android
+
+La URL del backend queda fija dentro del APK, así que se compila con la IP de la PC en la red Wi-Fi
+(`ipconfig` → "Adaptador de LAN inalámbrica Wi-Fi" → Dirección IPv4):
+
+```powershell
+cd app
+flutter build apk --release --dart-define=API_URL=http://10.27.216.22:8000
+```
+
+El archivo queda en `app/build/app/outputs/flutter-apk/app-release.apk`. Para que el teléfono llegue al
+backend, Django debe escuchar en la red (`python manage.py runserver 0.0.0.0:8000`), el teléfono debe
+estar en la misma Wi-Fi y el Firewall de Windows debe permitir Python en redes privadas. Si cambia la IP
+de la PC, hay que volver a compilar el APK.
+
 ## Pruebas
 
 Backend (con el venv activado):
