@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from .asistente import obtener_asistente
 from .models import Reserva, Tour
 from .planes import crear_plan
-from .recomendador import CAMPOS, CAMPOS_NUMERICOS, OPCIONES, obtener_recomendador
+from .recomendador import CAMPOS, CAMPOS_NUMERICOS, OPCIONES, sugerir_con_respaldo
 
 
 def _json(datos, status=200):
@@ -97,7 +97,7 @@ def recomendar(request):
     if error:
         return _json(error, 400)
 
-    sugerencia = obtener_recomendador().sugerir(solicitud)
+    sugerencia = sugerir_con_respaldo(solicitud)
     return _json({
         **sugerencia.como_dict(),
         "plan": crear_plan(sugerencia.tipo).preparar(solicitud),
@@ -125,7 +125,7 @@ def registrar_reserva(request):
 
     # La recomendación se recalcula aquí: se guarda lo que dice el servidor,
     # no lo que el cliente diga que le salió.
-    sugerencia = obtener_recomendador().sugerir(solicitud)
+    sugerencia = sugerir_con_respaldo(solicitud)
     reserva = Reserva.objects.create(
         cliente=cliente, tour=tour, solicitud=solicitud,
         tipo_recomendado=sugerencia.tipo, confianza=sugerencia.confianza,

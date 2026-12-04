@@ -56,9 +56,27 @@ Asistente:
 curl.exe -s -X POST -H "Content-Type: application/json" -d @ml/asistente/mensaje_ejemplo.json http://127.0.0.1:8000/tours/asistente/
 ```
 
+### Si el modelo no responde (respaldo)
+
+Si falta un `.joblib` o el modelo falla al predecir, la plataforma no se cae:
+
+- **Recomendar** responde con `"respaldo": true`: ordena los tipos por el interés del grupo y las reglas
+  de la agencia deciden (confianza 0). Reservar sigue funcionando.
+- **Asistente** sigue consultando folios en la base y contestando desde el corpus; lo demás responde
+  `intencion: "no_disponible"`.
+
+Para demostrarlo sin borrar archivos, se simula la caída con una variable de entorno:
+
+```powershell
+$env:TOURS_IA_CAIDA = "1"
+python manage.py runserver 0.0.0.0:8000
+```
+
+Para volver a la normalidad: `Remove-Item Env:TOURS_IA_CAIDA` y reiniciar el servidor.
+
 ## App Flutter
 
-Cuatro secciones en la barra inferior:
+Cuatro secciones en el menú lateral (botón ☰ arriba a la izquierda):
 
 - **Recomendar**: formulario armado con `/tours/opciones/`; muestra el tipo sugerido, la confianza,
   si las reglas corrigieron al modelo (y por qué), el plan, el ranking completo y los tours sugeridos.
@@ -100,14 +118,14 @@ Backend (con el venv activado):
 
 ```powershell
 cd backend
-python manage.py test tours       # 20 pruebas: reglas, API y asistente
+python manage.py test tours       # 24 pruebas: reglas, API, asistente y respaldo sin modelo
 ```
 
 App:
 
 ```powershell
 cd app
-flutter test                      # pruebas de widgets con la API simulada
+flutter test                      # pruebas de widgets (API simulada) y de letra grande
 # Recorrido completo contra el backend encendido (recomendar → reservar → folio → asistente):
 flutter test test/integracion_test.dart --dart-define=API_URL=http://127.0.0.1:8000
 ```

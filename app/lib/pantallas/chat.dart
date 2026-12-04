@@ -83,8 +83,13 @@ class _PantallaChatState extends State<PantallaChat> {
   }
 
   void _bajar() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_desplazamiento.hasClients) {
-          _desplazamiento.animateTo(_desplazamiento.position.maxScrollExtent,
+        if (!_desplazamiento.hasClients) return;
+        final fin = _desplazamiento.position.maxScrollExtent;
+        // Si el sistema pide reducir el movimiento, se salta sin animar.
+        if (MediaQuery.of(context).disableAnimations) {
+          _desplazamiento.jumpTo(fin);
+        } else {
+          _desplazamiento.animateTo(fin,
               duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
         }
       });
@@ -101,16 +106,17 @@ class _PantallaChatState extends State<PantallaChat> {
                     child: ListView.builder(
                       controller: _desplazamiento,
                       padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-                      itemCount: _mensajes.length,
-                      itemBuilder: (context, i) => _Burbuja(
-                        _mensajes[i],
-                        irARecomendar: widget.irARecomendar,
-                        reintentar: _enviar,
-                      ),
+                      itemCount: _mensajes.length + (_enviando ? 1 : 0),
+                      itemBuilder: (context, i) => i == _mensajes.length
+                          ? const _Escribiendo()
+                          : _Burbuja(
+                              _mensajes[i],
+                              irARecomendar: widget.irARecomendar,
+                              reintentar: _enviar,
+                            ),
                     ),
                   ),
           ),
-          if (_enviando) const LinearProgressIndicator(minHeight: 2),
           DecoratedBox(
             decoration: const BoxDecoration(
               color: Colors.white,
@@ -225,6 +231,38 @@ class _Bienvenida extends StatelessWidget {
             ),
           ),
         ]),
+      );
+}
+
+/// Aviso de que la respuesta viene en camino (se anuncia también al lector de pantalla).
+class _Escribiendo extends StatelessWidget {
+  const _Escribiendo();
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Semantics(
+          liveRegion: true,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: borde),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+                bottomRight: Radius.circular(18),
+                bottomLeft: Radius.circular(4),
+              ),
+            ),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+              SizedBox(width: 10),
+              Text('El asistente está escribiendo…', style: TextStyle(color: gris)),
+            ]),
+          ),
+        ),
       );
 }
 

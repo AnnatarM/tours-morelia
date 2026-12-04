@@ -7,6 +7,8 @@ import 'package:http/testing.dart';
 
 import 'package:tours_morelia/api.dart';
 import 'package:tours_morelia/main.dart';
+import 'package:tours_morelia/modelos.dart';
+import 'package:tours_morelia/pantallas/resultado.dart';
 
 const _tour = {
   'id': 7, 'nombre': 'Leyendas de Morelia', 'tipo': 'nocturno', 'precio_mxn': 220,
@@ -82,6 +84,9 @@ ApiTours apiFalsa() => ApiTours(
 
 /// El botón queda abajo del formulario: hay que desplazarse antes de tocarlo.
 Future<void> tocarRecomendar(WidgetTester tester) async {
+  // Como el usuario al cerrar el teclado: el campo enfocado ya no regresa el scroll hacia él.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
   final boton = find.byKey(const ValueKey('boton_recomendar'));
   await tester.scrollUntilVisible(boton, 200,
       scrollable: find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first);
@@ -116,6 +121,18 @@ void main() {
 
     expect(find.text('Entre 0 y 23'), findsOneWidget);
     expect(ultimoPost, isNull);
+  });
+
+  testWidgets('si el modelo no respondió, el resultado lo avisa', (tester) async {
+    final r = Recomendacion.desdeJson({..._recomendacion, 'confianza': 0.0, 'respaldo': true});
+    await tester.pumpWidget(ProveedorApi(
+      api: apiFalsa(),
+      child: MaterialApp(home: PantallaResultado(recomendacion: r, solicitud: const {})),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Recomendación de respaldo (sin modelo)'), findsOneWidget);
+    expect(find.text('El modelo no está disponible'), findsOneWidget);
+    expect(find.textContaining('Confianza del modelo'), findsNothing);
   });
 
   testWidgets('el catálogo lista y filtra por tipo', (tester) async {

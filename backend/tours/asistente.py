@@ -5,8 +5,10 @@
 - Los datos vivos (reservas, catálogo) llegan por una FuenteDeDatos que inyecta la vista.
 - El asistente NO decide el tipo de tour: eso es del recomendador (modelo + reglas). Para
   explicar una recomendación lee la que el servidor ya guardó con la reserva.
+- Si el clasificador falla, _sin_clasificador() sigue atendiendo folios y preguntas del corpus.
 """
 
+import logging
 import re
 import unicodedata
 from abc import ABC, abstractmethod
@@ -19,7 +21,10 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from .recomendador import ia_caida
 from .texto import preparar_texto, sacar_folio
+
+logger = logging.getLogger(__name__)
 
 AQUI = Path(__file__).resolve().parent
 RUTA_MODELO = AQUI / "modelo" / "modelo_asistente.joblib"
@@ -53,9 +58,14 @@ class ClasificadorJoblib(ClasificadorIntenciones):
     """El modelo responde clases y probabilidades; el asistente solo entiende Intencion."""
 
     def __init__(self, ruta=RUTA_MODELO):
-        self._modelo = joblib.load(ruta)
+        self._ruta = ruta
+        self._modelo = None
 
     def clasificar(self, texto):
+        # Se carga al primer uso: si el archivo falta, falla esta pregunta (y el asistente usa su
+        # respaldo), pero en cuanto el archivo vuelva, la siguiente pregunta ya lo carga.
+        if self._modelo is None:
+            self._modelo = joblib.load(self._ruta)
         probabilidades = self._modelo.predict_proba([preparar_texto(texto)])[0]
         mejor = probabilidades.argmax()
         return Intencion(str(self._modelo.classes_[mejor]), round(float(probabilidades[mejor]), 3))
@@ -218,8 +228,14 @@ class Asistente:
         if not texto:
             return Respuesta("Escríbeme tu pregunta: puedo buscar tu reserva por folio, mostrarte tours "
                              "o explicarte nuestras políticas.", intencion="vacio")
-        intencion = self.clasificador.clasificar(texto)
         folio = sacar_folio(texto)
+        try:
+            if ia_caida():
+                raise RuntimeError("clasificador no disponible (TOURS_IA_CAIDA=1)")
+            intencion = self.clasificador.clasificar(texto)
+        except Exception:
+            logger.exception("El clasificador de intenciones falló; se usa el respaldo")
+            return self._sin_clasificador(texto, folio, datos)
         # Un folio y nada más ("3FA9C21B") es una consulta, aunque el modelo dude.
         if folio and len(texto.split()) == 1:
             intencion = Intencion("consultar_folio", 1.0)
@@ -230,6 +246,23 @@ class Asistente:
         manejador = self._manejadores.get(intencion.nombre, self._fuera_de_dominio)
         r = manejador(texto, folio, datos)
         r.intencion, r.confianza, r.folio = intencion.nombre, intencion.confianza, r.folio or folio
+        return r
+
+    def _sin_clasificador(self, texto, folio, datos):
+        """Respaldo cuando el modelo de intenciones no responde: lo que no necesita al modelo sigue
+        funcionando (consulta por folio con datos de la base y búsqueda en el corpus)."""
+        if folio:
+            r = self._consultar_folio(texto, folio, datos)
+            r.intencion = "consultar_folio"
+        else:
+            fragmento, similitud = self.corpus.buscar(texto)
+            if similitud >= SIMILITUD_MINIMA:
+                r = Respuesta(fragmento.texto, fuente=fragmento.fuente, intencion="respaldo_corpus")
+            else:
+                r = Respuesta("Ahora mismo no puedo entender preguntas libres. Puedo buscar tu "
+                              "reserva si me escribes tu folio, o puedes usar las secciones "
+                              "Recomendar, Catálogo y Mi reserva.", intencion="no_disponible")
+        r.folio = r.folio or folio
         return r
 
     # Cada manejador arma el texto y los datos; la intención y la confianza las pone responder().

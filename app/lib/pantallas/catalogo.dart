@@ -58,7 +58,12 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                 child: FilterChip(
                   avatar: Icon(e.value.icono,
                       size: 18, color: _tipo == e.key ? Colors.white : e.value.color),
-                  label: Text(e.value.nombre),
+                  // El color va en el propio texto: el tema no siempre lo cambia al seleccionar.
+                  label: Text(e.value.nombre,
+                      style: TextStyle(
+                        color: _tipo == e.key ? Colors.white : marino,
+                        fontWeight: _tipo == e.key ? FontWeight.w700 : FontWeight.w600,
+                      )),
                   selected: _tipo == e.key,
                   showCheckmark: false,
                   onSelected: (s) {
@@ -135,26 +140,53 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                   ),
                 ),
                 if (cargando)
-                  const SliverFillRemaining(
-                      hasScrollBody: false, child: Center(child: CircularProgressIndicator()))
+                  SliverPadding(
+                    padding: margenCentrado(context, vertical: 0, ancho: anchoAmplio)
+                        .copyWith(bottom: 28),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: _rejilla(context),
+                      itemCount: 8,
+                      itemBuilder: (_, _) => const TarjetaCargando(),
+                    ),
+                  )
                 else if (snap.hasError)
                   SliverFillRemaining(
                       hasScrollBody: false,
                       child: VistaError(snap.error!, reintentar: _recargar))
                 else if (tours!.isEmpty)
-                  const SliverFillRemaining(
-                      hasScrollBody: false, child: Center(child: Text('Sin resultados')))
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(espacioL),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.travel_explore, size: 48, color: gris),
+                          const SizedBox(height: espacioS),
+                          const Text('Sin resultados',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 4),
+                          const Text('Prueba con otra palabra o quita el filtro de tipo.',
+                              textAlign: TextAlign.center, style: TextStyle(color: gris)),
+                          const SizedBox(height: espacioM),
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.filter_alt_off_outlined),
+                            label: const Text('Ver todos los tours'),
+                            onPressed: () {
+                              _busqueda.clear();
+                              _tipo = null;
+                              _recargar();
+                            },
+                          ),
+                        ]),
+                      ),
+                    ),
+                  )
                 else
                   SliverPadding(
                     padding: margenCentrado(context, vertical: 0, ancho: anchoAmplio)
                         .copyWith(bottom: 28),
                     sliver: SliverGrid.builder(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 300,
-                        mainAxisExtent: 340,
-                        crossAxisSpacing: 20,
-                        mainAxisSpacing: 22,
-                      ),
+                      gridDelegate: _rejilla(context),
                       itemCount: tours.length,
                       itemBuilder: (context, i) => TarjetaTour(tours[i]),
                     ),
@@ -164,6 +196,52 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
           },
         ),
       );
+}
+
+/// Cuadrícula del catálogo. El alto de la tarjeta crece con el tamaño de letra del sistema
+/// para que el texto no se corte con letra grande.
+SliverGridDelegate _rejilla(BuildContext context) => SliverGridDelegateWithMaxCrossAxisExtent(
+      // En teléfono, una tarjeta por renglón: dos columnas de 160 px cortan el precio.
+      maxCrossAxisExtent: MediaQuery.sizeOf(context).width < 600 ? 600 : 300,
+      mainAxisExtent: 170 + MediaQuery.textScalerOf(context).scale(170),
+      crossAxisSpacing: 20,
+      mainAxisSpacing: 22,
+    );
+
+/// Tarjeta de espera con la misma forma que la real, para que la página no salte al cargar.
+class TarjetaCargando extends StatelessWidget {
+  const TarjetaCargando({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget barra(double ancho, double alto) => Container(
+          width: ancho,
+          height: alto,
+          decoration: BoxDecoration(color: lavanda, borderRadius: BorderRadius.circular(4)),
+        );
+    return Semantics(
+      label: 'Cargando tour',
+      child: ExcludeSemantics(
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(height: 170, color: const Color(0xFFE9E6F5)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                barra(double.infinity, 16),
+                const SizedBox(height: 8),
+                barra(140, 16),
+                const SizedBox(height: 12),
+                barra(110, 12),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 void _abrirDetalle(BuildContext context, Tour tour) => Navigator.of(context)
@@ -203,7 +281,7 @@ class TarjetaTour extends StatelessWidget {
                 const Spacer(),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: Text.rich(TextSpan(children: [
+                  child: Text.rich(maxLines: 1, overflow: TextOverflow.ellipsis, TextSpan(children: [
                     const TextSpan(
                         text: 'Desde ', style: TextStyle(color: gris, fontSize: 13.5)),
                     TextSpan(

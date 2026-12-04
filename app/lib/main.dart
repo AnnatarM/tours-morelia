@@ -72,7 +72,7 @@ class _InicioState extends State<Inicio> {
               padding: EdgeInsets.fromLTRB(28, 24, 16, 4),
               child: Text('TOURS MORELIA',
                   style: TextStyle(
-                      color: acento,
+                      color: naranjaMarca,
                       fontSize: 21,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.4)),

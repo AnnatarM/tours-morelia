@@ -6,6 +6,16 @@ import '../modelos.dart';
 import '../tema.dart';
 import 'resultado.dart';
 
+/// Ayudas bajo cada campo: qué escribir y en qué formato.
+const _ayudas = {
+  'num_personas': 'Cuántas personas van en total',
+  'edad_minima': 'La de la persona más joven',
+  'edad_maxima': 'La de la persona mayor',
+  'presupuesto_mxn': 'Lo que puede gastar cada persona',
+  'horas_disponibles': 'Se aceptan medias horas, p. ej. 2.5',
+  'hora_inicio': 'Formato de 24 horas, p. ej. 16 = 4 p. m.',
+};
+
 /// Campos numéricos del formulario: etiqueta, valor inicial y si admite decimales.
 const _numericos = {
   'num_personas': ('Personas', '4', false),
@@ -152,18 +162,32 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
                   const TituloSeccion('Cuéntanos sobre el grupo'),
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(espacioM + 4),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        const _Paso(1, 'El grupo', 'Quiénes van y si alguien necesita apoyo.'),
                         _rejilla([
-                          for (final e in _numericos.entries)
-                            TextFormField(
-                              key: ValueKey('campo_${e.key}'),
-                              controller: _controles[e.key],
-                              decoration: InputDecoration(labelText: e.value.$1),
-                              keyboardType:
-                                  TextInputType.numberWithOptions(decimal: e.value.$3),
-                              validator: (t) => _validar(e.key, t),
-                            ),
+                          _numero('num_personas'),
+                          _numero('edad_minima'),
+                          _numero('edad_maxima'),
+                        ]),
+                        const SizedBox(height: espacioS),
+                        SwitchListTile(
+                          title: const Text('Alguien tiene movilidad reducida'),
+                          subtitle: const Text('Solo se sugieren recorridos accesibles'),
+                          value: _movilidadReducida,
+                          onChanged: (v) => setState(() => _movilidadReducida = v),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        const _Separador(),
+                        const _Paso(2, 'Presupuesto y horario', 'Cuánto gastar y cuándo pueden salir.'),
+                        _rejilla([
+                          _numero('presupuesto_mxn', prefijo: r'$ '),
+                          _numero('horas_disponibles', sufijo: 'h'),
+                          _numero('hora_inicio'),
+                        ]),
+                        const _Separador(),
+                        const _Paso(3, 'Preferencias', 'Lo que más disfrutan y el clima esperado.'),
+                        _rejilla([
                           for (final e in o.opciones.entries)
                             DropdownButtonFormField<String>(
                               key: ValueKey('opcion_${e.key}'),
@@ -176,27 +200,26 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
                               onChanged: (v) => _elegidos[e.key] = v!,
                             ),
                         ]),
-                        const SizedBox(height: 6),
-                        SwitchListTile(
-                          title: const Text('Alguien tiene movilidad reducida'),
-                          value: _movilidadReducida,
-                          onChanged: (v) => setState(() => _movilidadReducida = v),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: FilledButton.icon(
-                            key: const ValueKey('boton_recomendar'),
-                            onPressed: _enviando ? null : _enviar,
-                            iconAlignment: IconAlignment.end,
-                            icon: _enviando
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: Colors.white))
-                                : const Icon(Icons.arrow_forward),
-                            label: const Text('Recomendar'),
+                        const SizedBox(height: espacioL),
+                        LayoutBuilder(
+                          builder: (context, c) => Align(
+                            alignment: Alignment.centerRight,
+                            child: SizedBox(
+                              // En teléfono el botón ocupa todo el ancho (más fácil de tocar).
+                              width: c.maxWidth < 520 ? double.infinity : null,
+                              child: FilledButton.icon(
+                                key: const ValueKey('boton_recomendar'),
+                                onPressed: _enviando ? null : _enviar,
+                                iconAlignment: IconAlignment.end,
+                                icon: _enviando
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2, color: Colors.white))
+                                    : const Icon(Icons.arrow_forward),
+                                label: Text(_enviando ? 'Calculando…' : 'Recomendar'),
+                              ),
+                            ),
                           ),
                         ),
                       ]),
@@ -207,5 +230,64 @@ class _PantallaRecomendarState extends State<PantallaRecomendar> {
             ),
           ],
         ),
+      );
+}
+
+extension on _PantallaRecomendarState {
+  Widget _numero(String campo, {String? prefijo, String? sufijo}) {
+    final datos = _numericos[campo]!;
+    return TextFormField(
+      key: ValueKey('campo_$campo'),
+      controller: _controles[campo],
+      decoration: InputDecoration(
+        labelText: datos.$1,
+        helperText: _ayudas[campo],
+        helperMaxLines: 2,
+        prefixText: prefijo,
+        suffixText: sufijo,
+      ),
+      keyboardType: TextInputType.numberWithOptions(decimal: datos.$3),
+      validator: (t) => _validar(campo, t),
+    );
+  }
+}
+
+/// Encabezado numerado de cada grupo del formulario.
+class _Paso extends StatelessWidget {
+  final int numero;
+  final String titulo;
+  final String descripcion;
+  const _Paso(this.numero, this.titulo, this.descripcion);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: espacioM),
+        child: Row(children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: marino, shape: BoxShape.circle),
+            child: Text('$numero',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(titulo, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+              Text(descripcion, style: const TextStyle(color: gris, fontSize: 13.5)),
+            ]),
+          ),
+        ]),
+      );
+}
+
+class _Separador extends StatelessWidget {
+  const _Separador();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: espacioL),
+        child: Divider(),
       );
 }

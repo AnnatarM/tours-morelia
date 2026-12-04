@@ -77,12 +77,24 @@ La reserva que se hace después guarda este mismo resultado, **recalculado en el
 no confía en lo que mande la app, vuelve a ejecutar modelo + reglas y guarda `tipo_recomendado`,
 `confianza`, `corregido`, `motivo` y el `ranking` junto con el folio.
 
+## Si el modelo no responde
+
+Las vistas piden la recomendación a `sugerir_con_respaldo()`. Si el `.joblib` falta o el árbol falla al
+predecir, responde `RecomendadorReglas`: ordena los tipos según el interés del grupo y las mismas reglas
+deciden. Con el caso de lluvia de arriba (interés adrenalina) el orden es aventura, naturaleza, nocturno,
+cultural…; las reglas descartan los tres primeros y el resultado es **cultural**, con `respaldo: true` y
+confianza 0. La app lo avisa ("Recomendación de respaldo (sin modelo)") y la reserva se registra igual.
+Cuando el archivo del modelo vuelve, la siguiente petición usa el árbol otra vez sin reiniciar.
+
+Se puede simular con `TOURS_IA_CAIDA=1` (ver el [README](../README.md)); lo comprueban las pruebas de
+`RespaldoTest` en `backend/tours/tests.py`.
+
 ## Capturas: entradas → recomendación → reglas → registro → folio
 
 Con el backend y la app encendidos (ver README), usar el caso de lluvia de arriba. Guardar las imágenes
 en `docs/capturas/` con estos nombres para que aparezcan aquí abajo.
 
-1. **Entradas** — sección Recomendar con el formulario lleno: Personas 4, Edad mínima 22, Edad máxima 30,
+1. **Entradas** — sección Recomendar (menú ☰) con el formulario lleno: Personas 4, Edad mínima 22, Edad máxima 30,
    Presupuesto 900, Horas 5, Hora de inicio 9, Nivel de actividad Alto, Interés Adrenalina, Clima Lluvia,
    Tipo de grupo Amigos. → `01-entradas.png`
 2. **Recomendación** — parte de arriba del resultado: "Tour gastronómico", confianza 28 % y el aviso
@@ -92,7 +104,7 @@ en `docs/capturas/` con estos nombres para que aparezcan aquí abajo.
 4. **Registro** — detalle de un tour sugerido y el diálogo "Confirmar reserva" con el nombre escrito.
    → `04-registro.png`
 5. **Folio** — pantalla "Reserva registrada" con el folio. → `05-folio.png`
-6. **Consulta por folio** (adicional) — sección Mi reserva buscando ese folio. → `06-consulta.png`
+6. **Consulta por folio** (adicional) — sección Mi reserva (menú ☰) buscando ese folio. → `06-consulta.png`
 
 ![Entradas](capturas/01-entradas.png)
 ![Recomendación](capturas/02-recomendacion.png)

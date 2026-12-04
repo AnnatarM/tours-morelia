@@ -2,6 +2,8 @@
 
 import io
 import json
+import os
+from unittest import mock
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -188,3 +190,63 @@ class AsistenteTest(TestCase):
         largo = json.dumps({"mensaje": "a" * 501})
         self.assertEqual(self.client.post(url, largo, content_type="application/json").status_code, 400)
         self.assertEqual(self._preguntar("   ")["intencion"], "vacio")
+
+
+class RespaldoTest(TestCase):
+    """Si el modelo no responde, la plataforma sigue funcionando (como el fallback de la IA en clase)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("sembrar", stdout=io.StringIO())
+
+    def _post(self, url, datos):
+        return self.client.post(url, json.dumps(datos), content_type="application/json")
+
+    def _ia_caida(self):
+        return mock.patch.dict(os.environ, {"TOURS_IA_CAIDA": "1"})
+
+    def test_recomienda_con_reglas_si_el_modelo_falla(self):
+        lluvia = {**SOLICITUD, "clima": "lluvia"}
+        with self._ia_caida(), self.assertLogs("tours.recomendador", "ERROR"):
+            r = self._post("/tours/recomendar/", lluvia)
+        self.assertEqual(r.status_code, 200)
+        datos = r.json()
+        self.assertTrue(datos["respaldo"])
+        self.assertEqual(datos["confianza"], 0.0)
+        # Interés adrenalina: aventura y naturaleza no salen con lluvia, nocturno no a las 9:00.
+        self.assertEqual(datos["tipo"], "cultural")
+        self.assertEqual(datos["preferido_modelo"], "aventura")
+        self.assertIn("respaldo", datos["motivo"])
+        self.assertTrue(datos["tours_sugeridos"])
+        self.assertIsNotNone(datos["plan"])
+
+    def test_respaldo_si_falta_el_archivo_del_modelo(self):
+        with mock.patch("tours.recomendador.obtener_recomendador",
+                        side_effect=FileNotFoundError("modelo_tours.joblib")),                 self.assertLogs("tours.recomendador", "ERROR"):
+            datos = self._post("/tours/recomendar/", SOLICITUD).json()
+        self.assertTrue(datos["respaldo"])
+        self.assertEqual(datos["tipo"], "aventura")  # despejado: el interés manda
+
+    def test_reserva_con_el_modelo_caido_y_se_recupera(self):
+        tour = Tour.objects.filter(tipo="cultural").first()
+        with self._ia_caida(), self.assertLogs("tours.recomendador", "ERROR"):
+            r = self._post("/tours/reservas/", {"cliente": "Luis", "tour_id": tour.id,
+                                                "solicitud": {**SOLICITUD, "clima": "lluvia"}})
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(Reserva.objects.get(folio=r.json()["folio"]).tipo_recomendado, "cultural")
+        # Sin la simulación vuelve a responder el árbol.
+        self.assertFalse(self._post("/tours/recomendar/", SOLICITUD).json()["respaldo"])
+
+    def test_asistente_sin_clasificador(self):
+        tour = Tour.objects.first()
+        folio = self._post("/tours/reservas/", {"cliente": "Eva", "tour_id": tour.id,
+                                                "solicitud": SOLICITUD}).json()["folio"]
+        with self._ia_caida(), self.assertLogs("tours.asistente", "ERROR"):
+            por_folio = self._post("/tours/asistente/", {"mensaje": f"mi reserva {folio}"}).json()
+            politica = self._post("/tours/asistente/", {"mensaje": "que pasa si llueve"}).json()
+            otra = self._post("/tours/asistente/", {"mensaje": "quien gano el mundial"}).json()
+        self.assertEqual(por_folio["intencion"], "consultar_folio")
+        self.assertEqual(por_folio["reserva"]["cliente"], "Eva")
+        self.assertEqual(politica["intencion"], "respaldo_corpus")
+        self.assertIn("Lluvia", politica["fuente"])
+        self.assertEqual(otra["intencion"], "no_disponible")

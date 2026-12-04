@@ -2,7 +2,19 @@ import 'package:flutter/material.dart';
 
 /// Tema de la app: estilo de mercado de actividades. Fondo blanco, texto azul marino,
 /// acento naranja en botones tipo píldora, filtros lavanda y tarjetas con borde suave.
-const acento = Color(0xFFFA4F2D);
+/// Naranja de acción: texto blanco encima cumple 4.5:1 (WCAG AA).
+const acento = Color(0xFFD63B1A);
+/// Naranja vivo de la marca: solo para el logotipo (texto grande, 3:1).
+const naranjaMarca = Color(0xFFFA4F2D);
+
+/// Fuente de toda la app (declarada en pubspec.yaml).
+const fuente = 'Atkinson Hyperlegible';
+
+/// Escala de espaciado (ritmo de 8 dp).
+const espacioS = 8.0;
+const espacioM = 16.0;
+const espacioL = 24.0;
+const espacioXL = 32.0;
 const acentoOscuro = Color(0xFFB22217);
 const marino = Color(0xFF020226);
 const lavanda = Color(0xFFF1EEFB);
@@ -32,7 +44,11 @@ ThemeData crearTema() {
     surfaceContainerHigh: lavanda,
     surfaceContainerHighest: lavanda,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: colores);
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: colores,
+    fontFamily: fuente,
+  );
   TextStyle? negritas(TextStyle? s) => s?.copyWith(fontWeight: FontWeight.w800, color: marino);
   final texto = base.textTheme.apply(bodyColor: marino, displayColor: marino).copyWith(
         headlineMedium: negritas(base.textTheme.headlineMedium),
@@ -138,7 +154,7 @@ ThemeData crearTema() {
     drawerTheme: const DrawerThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      width: 300,
+      width: 320,
     ),
     navigationDrawerTheme: NavigationDrawerThemeData(
       backgroundColor: Colors.white,
@@ -228,7 +244,7 @@ AppBar barraMarca() => AppBar(
       ),
       title: const Text('TOURS MORELIA',
           style: TextStyle(
-              color: acento, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -0.4)),
+              color: naranjaMarca, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -0.4)),
     );
 
 /// Encabezado de sección principal sobre fondo blanco: rótulo, título grande, subtítulo
@@ -259,7 +275,7 @@ class BannerPortada extends StatelessWidget {
             Row(children: [
               Icon(icono, size: 16, color: gris),
               const SizedBox(width: 6),
-              Text(rotulo, style: const TextStyle(color: gris, fontSize: 13.5)),
+              Flexible(child: Text(rotulo, style: const TextStyle(color: gris, fontSize: 13.5))),
             ]),
             const SizedBox(height: 8),
             Text(titulo,

@@ -46,6 +46,22 @@ aparte, por ejemplo con otro archivo de modelo), pero cumple la intención.
 **Qué evita:** leer el archivo del modelo del disco en cada petición. Es seguro compartirlo porque nadie
 lo modifica mientras el servidor corre; los datos que sí cambian (reservas) viven en la base de datos.
 
+### Respaldo si el modelo no responde (fallback) — `sugerir_con_respaldo()` en `recomendador.py`
+
+Las vistas no llaman al árbol directamente: llaman a `sugerir_con_respaldo(solicitud)`. Si cargar el
+`.joblib` o `predict_proba` lanza una excepción, se registra en el log y responde `RecomendadorReglas`,
+otra implementación de la misma interfaz `RecomendadorTours`: ordena los tipos por el interés del grupo
+(`ORDEN_POR_INTERES`) y las mismas reglas de `reglas.py` descartan lo imposible. La `Sugerencia` sale con
+`respaldo: true` y confianza 0, y la app muestra "Recomendación de respaldo (sin modelo)".
+
+`obtener_recomendador()` usa `lru_cache`, que no guarda las excepciones: cuando el archivo del modelo
+vuelve, la siguiente petición ya usa el árbol sin reiniciar el servidor. Para demostrarlo existe
+`TOURS_IA_CAIDA=1` (simula la caída, como `IA_CAIDA` en la práctica de entregas).
+
+**Qué evita:** que un archivo faltante o un modelo dañado tire `/recomendar/` y `/reservas/` con un error
+500. Es el mismo principio que el fallback a camioneta del ejemplo de clase: un servicio que falla no debe
+bloquear lo que sí se puede resolver con datos y reglas locales.
+
 ### Front Controller — `backend/config/urls.py` y `backend/tours/urls.py`
 
 Todas las peticiones entran por Django, que las pasa por el middleware y después resuelve la ruta:
@@ -113,9 +129,10 @@ pantallas no saben que no hay servidor.
 
 ### Composición de widgets
 
-La interfaz se arma con piezas pequeñas que se reutilizan: `FilaTour` (`pantallas/catalogo.dart`) se usa
-en el catálogo y en los tours sugeridos; `ChipTipo` y `VistaError` (`formato.dart`) aparecen en varias
-pantallas; `VistaReserva` (`pantallas/reserva.dart`) se usa al confirmar la reserva y al consultar por
+La interfaz se arma con piezas pequeñas que se reutilizan: `TarjetaTour` (`pantallas/catalogo.dart`) es la
+tarjeta de la cuadrícula del catálogo y `FilaTour` el renglón de los tours sugeridos y del chat;
+`ImagenTipo`, `ChipTipo` y `VistaError` (`formato.dart`) aparecen en varias pantallas; `BannerPortada`,
+`TituloSeccion` y `barraMarca()` (`tema.dart`) dan el mismo encabezado a cada sección; `VistaReserva` (`pantallas/reserva.dart`) se usa al confirmar la reserva y al consultar por
 folio. Los colores e iconos de cada tipo están en un solo mapa (`estilosTipo`).
 
 **Qué evita:** copiar el mismo renglón o el mismo mensaje de error en cada pantalla, con diferencias que
@@ -123,8 +140,10 @@ luego hay que corregir una por una.
 
 ### Navegación y estado
 
-- **Navegación:** `Inicio` usa `NavigationBar` + `IndexedStack` para las tres secciones (Recomendar,
-  Catálogo, Mi reserva); conservar las tres vivas evita perder el formulario al cambiar de pestaña. El
+- **Navegación:** `Inicio` usa un menú lateral (`NavigationDrawer`, botón ☰ de la barra superior) +
+  `IndexedStack` para las cuatro secciones (Recomendar, Catálogo, Asistente, Mi reserva); conservarlas
+  vivas evita perder el formulario o la conversación al cambiar de sección. Cada sección tiene su propio
+  `Scaffold`, así que el botón ☰ abre el menú del `Scaffold` de `Inicio` con una `GlobalKey` (`llaveMenu`). El
   flujo de recomendación usa la pila de `Navigator` (resultado → detalle → reserva) y, al confirmar,
   `pushAndRemoveUntil` regresa al inicio para que "atrás" no vuelva a la reserva ya hecha.
 - **Estado:** `StatefulWidget` + `FutureBuilder`. Cada pantalla guarda el `Future` de su petición y el
@@ -188,6 +207,14 @@ información en lugar de inventarla. Cada respuesta del corpus regresa su `fuent
 Igual que `obtener_recomendador()`: `@lru_cache(maxsize=1)` carga el `.joblib` y arma el índice del corpus
 una sola vez.
 
+### Respaldo sin clasificador — `Asistente._sin_clasificador()`
+
+`ClasificadorJoblib` carga el modelo al primer uso. Si cargarlo o clasificar falla (o `TOURS_IA_CAIDA=1`),
+`responder()` no truena: con folio en el texto consulta la reserva en la base; sin folio busca en el
+corpus (`intencion: respaldo_corpus`, con su fuente) y, si el corpus no tiene la respuesta, contesta
+`no_disponible` y sugiere usar las secciones de la app. Las consultas que no dependen del modelo siguen
+funcionando.
+
 ### Vista delgada — `asistente` en `views.py`, ruta en `urls.py` (Front Controller)
 
 La vista valida el JSON (que haya `mensaje`, texto, máximo 500 caracteres), llama a
@@ -206,10 +233,10 @@ requiere publicar otra versión de la app.
 | Cliente (Flutter) | Backend (Django) |
 |---|---|
 | `pantallas/chat.dart`: lista de `Mensaje` (comprador, asistente o error) en el estado de la pantalla | `asistente.py`: clasificar, buscar datos, armar la respuesta |
-| Estados de red: barra de progreso mientras espera, burbuja de error con **Reintentar** si no hay conexión | Carga del modelo una sola vez; validación de la petición (400 si no hay mensaje) |
+| Estados de red: burbuja "El asistente está escribiendo…" mientras espera, burbuja de error con **Reintentar** si no hay conexión | Carga del modelo una sola vez; validación de la petición (400 si no hay mensaje) |
 | Muestra lo que manda el servidor: intención y confianza, fuente, botón **Ver reserva**, tours con `FilaTour`, botón **Ir a Recomendar** | Decide qué datos incluir (`reserva`, `tours`, `fuente`, `accion`) |
 | Composición: reutiliza `FilaTour` y `PantallaReserva` del Proyecto 1 | Reutiliza `Reserva.como_dict()` y `Tour.resumen()` del Proyecto 1 |
-| Navegación: el chat es la 4.ª pestaña; `irARecomendar` (callback de `Inicio`) cambia a la pestaña Recomendar, y `IndexedStack` conserva la conversación al cambiar de pestaña | — |
+| Navegación: el chat es una de las 4 secciones del menú lateral; `irARecomendar` (callback de `Inicio`) cambia a la sección Recomendar, y `IndexedStack` conserva la conversación al cambiar de sección | — |
 
 ## Recomendador del dominio frente al asistente
 

@@ -73,6 +73,8 @@ class Recomendacion {
   final List<FilaRanking> ranking;
   final Plan? plan;
   final List<Tour> toursSugeridos;
+  /// true si el modelo no respondió y el servidor usó el respaldo por interés y reglas.
+  final bool respaldo;
 
   const Recomendacion({
     required this.tipo,
@@ -83,6 +85,7 @@ class Recomendacion {
     required this.ranking,
     this.plan,
     this.toursSugeridos = const [],
+    this.respaldo = false,
   });
 
   factory Recomendacion.desdeJson(Map<String, dynamic> j) => Recomendacion(
@@ -94,6 +97,7 @@ class Recomendacion {
         ranking: [for (final f in j['ranking'] as List) FilaRanking.desdeJson(f)],
         plan: j['plan'] == null ? null : Plan.desdeJson(j['plan']),
         toursSugeridos: [for (final t in (j['tours_sugeridos'] ?? []) as List) Tour.desdeJson(t)],
+        respaldo: (j['respaldo'] ?? false) as bool,
       );
 }
 

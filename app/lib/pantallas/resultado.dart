@@ -47,7 +47,10 @@ class PantallaResultado extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.4)),
                     const SizedBox(height: 4),
-                    Text('Confianza del modelo: ${porcentaje(r.confianza)}',
+                    Text(
+                        r.respaldo
+                            ? 'Recomendación de respaldo (sin modelo)'
+                            : 'Confianza del modelo: ${porcentaje(r.confianza)}',
                         style: const TextStyle(color: marino, fontWeight: FontWeight.w600)),
                   ]),
                 ),
@@ -59,6 +62,16 @@ class PantallaResultado extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (r.respaldo)
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.cloud_off_outlined),
+                    title: Text('El modelo no está disponible',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Te recomendamos con el interés del grupo y las reglas de la '
+                        'agencia. Puedes reservar normalmente.'),
+                  ),
+                ),
               if (r.corregido)
                 Card(
                   color: colores.tertiaryContainer,

@@ -97,7 +97,10 @@ class ImagenTipo extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = estiloDe(tipo);
     final oscuro = Color.lerp(e.color, Colors.black, 0.45)!;
-    return ClipRRect(
+    // La imagen es decorativa: el lector de pantalla ya lee el nombre y el tipo en texto.
+    return ExcludeSemantics(
+      excluding: encima == null,
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(radio),
       child: Container(
         height: alto,
@@ -118,6 +121,7 @@ class ImagenTipo extends StatelessWidget {
           ?encima,
         ]),
       ),
+    ),
     );
   }
 }
