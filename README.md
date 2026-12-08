@@ -14,7 +14,7 @@ los datos de la base y un corpus de políticas.
 | `ml/asistente/` | Frases del comprador (`preguntas_comprador.csv`), entrenamiento del asistente y evaluación del corpus |
 | `backend/` | Django + SQLite: catálogo, recomendador (`tours/recomendador.py`), reglas (`tours/reglas.py`), reservas con folio y asistente (`tours/asistente.py`, `tours/corpus/`) |
 | `app/` | App Flutter (Android, web y Windows) que consume la API |
-| `docs/` | Entregas del [Proyecto 1](docs/entrega.md) y del [Proyecto 2](docs/entrega_proyecto2.md), y el [análisis de patrones](docs/analisis_patrones.md) |
+| `docs/` | Entregas del [Proyecto 1](docs/entrega.md) y del [Proyecto 2](docs/entrega_proyecto2.md), el [análisis de patrones](docs/analisis_patrones.md) y la [declaración de uso de IA](docs/uso_de_ia.md) |
 | `actividades/` | Actividad del corpus para el asistente ([RAG](actividades/rag_corpus/22121283_murillo.md)) |
 
 ## Backend
