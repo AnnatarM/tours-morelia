@@ -24,9 +24,11 @@ presupuesto y en el tiempo del grupo, para que el usuario reserve uno y reciba s
 ## Datos y modelo
 
 - `ml/generar_dataset.py` genera 10 000 solicitudes sintéticas (semilla 42). La etiqueta sale de una
-  puntuación por tipo; se descartan los tipos que prohíben las reglas (`backend/tours/reglas.py`, el
-  mismo archivo que usa el servidor) y, con probabilidad de 6 %, la etiqueta se cambia al azar por otro
-  tipo permitido (ruido), para que no sea una tabla de reglas perfecta.
+  puntuación por tipo (con una pequeña variación al azar en cada puntuación, porque dos asesores no
+  siempre deciden igual); se descartan los tipos que prohíben las reglas (`backend/tours/reglas.py`, el
+  mismo archivo que usa el servidor) y se elige el permitido con más puntos. Con probabilidad de 6 % la
+  etiqueta es el **segundo** tipo permitido con más puntos (ruido), para que no sea una tabla de reglas
+  perfecta.
 - `ml/entrenar_tours.py` entrena un árbol de decisión (profundidad 8) con 8 000 filas y lo evalúa con 2 000.
 
 Resultados con los datos de prueba:
