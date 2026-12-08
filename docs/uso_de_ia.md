@@ -33,6 +33,20 @@ Todo el **diseño y el planteamiento** de la aplicación son míos:
   tarjetas de tour, indicadores de carga y soporte de letra grande.
 - Apoyarme a redactar y mantener al día la documentación (README, entregas y análisis de patrones).
 
+## Datos y entrenamiento propios
+
+Los datos y los dos modelos son propios del proyecto: no usé modelos ya entrenados ni datasets descargados
+de internet, y ningún servicio de IA externo interviene cuando la app está funcionando.
+
+- **Recomendador:** el dataset de 10 000 solicitudes (`ml/solicitudes_tours.csv`) lo genera el script
+  `ml/generar_dataset.py` (semilla 42) con las reglas de la agencia de `backend/tours/reglas.py`. El árbol de
+  decisión se entrena con `ml/entrenar_tours.py` y se guarda en `backend/tours/modelo/modelo_tours.joblib`.
+- **Asistente:** las 234 frases del comprador (`ml/asistente/preguntas_comprador.csv`, 8 intenciones) y los
+  5 documentos del corpus (`backend/tours/corpus/`) son del dominio de tours en Morelia. El clasificador se
+  entrena con `ml/asistente/entrenar_asistente.py` y se guarda en `backend/tours/modelo/modelo_asistente.joblib`.
+- Los dos modelos se entrenan con scikit-learn en la propia computadora, fuera de las peticiones HTTP, y
+  las métricas se reportan en las entregas.
+
 ## Qué revisé y verifiqué yo
 
 - Revisé que la app hiciera lo que yo había diseñado: probé el flujo completo en el navegador y en mi
