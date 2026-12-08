@@ -58,6 +58,11 @@ otra implementación de la misma interfaz `RecomendadorTours`: ordena los tipos 
 vuelve, la siguiente petición ya usa el árbol sin reiniciar el servidor. Para demostrarlo existe
 `TOURS_IA_CAIDA=1` (simula la caída, como `IA_CAIDA` en la práctica de entregas).
 
+**Strategy en el recomendador:** `RecomendadorArbol` y `RecomendadorReglas` son dos estrategias
+intercambiables detrás de la misma interfaz `RecomendadorTours.sugerir(solicitud) -> Sugerencia`; las vistas
+no saben cuál respondió. Las dos terminan en `_decidir()`, que aplica las mismas reglas de `reglas.py` sobre
+el orden de alternativas que cada estrategia propone (probabilidades del árbol o preferencia por interés).
+
 **Qué evita:** que un archivo faltante o un modelo dañado tire `/recomendar/` y `/reservas/` con un error
 500. Es el mismo principio que el fallback a camioneta del ejemplo de clase: un servicio que falla no debe
 bloquear lo que sí se puede resolver con datos y reglas locales.
